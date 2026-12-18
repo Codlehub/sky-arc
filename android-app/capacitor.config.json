@@ -1,0 +1,28 @@
+{
+  "appId": "com.skyarc.game",
+  "appName": "Sky Arc",
+  "webDir": "../dist/mobile",
+  "backgroundColor": "#241f52",
+  "server": {
+    "cleartext": true
+  },
+  "android": {
+    "backgroundColor": "#241f52",
+    "allowMixedContent": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "style": "DARK",
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    },
+    "NativePurchases": {
+      "autoFinishTransactions": false
+    },
+    "SocialLogin": {
+      "providers": { "google": true, "facebook": false, "apple": false, "twitter": false }
+    }
+  }
+}

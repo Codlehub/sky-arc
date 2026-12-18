@@ -1,0 +1,1553 @@
+{
+ "sprites": {
+  "mob_water_flower": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_water_flower/down.webp", "w": 109, "h": 190}, "up": {"src": "assets/sprites/mob_water_flower/up.webp", "w": 109, "h": 187}, "left": {"src": "assets/sprites/mob_water_flower/left.webp", "w": 109, "h": 188}, "right": {"src": "assets/sprites/mob_water_flower/right.webp", "w": 108, "h": 188}}},
+  "mob_gate_sapling": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_gate_sapling/down.webp", "w": 97, "h": 189}, "up": {"src": "assets/sprites/mob_gate_sapling/up.webp", "w": 95, "h": 189}, "left": {"src": "assets/sprites/mob_gate_sapling/left.webp", "w": 74, "h": 188}, "right": {"src": "assets/sprites/mob_gate_sapling/right.webp", "w": 80, "h": 190}}},
+  "mob_swamp_phantom": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_swamp_phantom/down.webp", "w": 120, "h": 190}, "up": {"src": "assets/sprites/mob_swamp_phantom/up.webp", "w": 120, "h": 190}, "left": {"src": "assets/sprites/mob_swamp_phantom/left.webp", "w": 104, "h": 190}, "right": {"src": "assets/sprites/mob_swamp_phantom/right.webp", "w": 105, "h": 189}}},
+  "mob_eclipse_shard": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_eclipse_shard/down.webp", "w": 97, "h": 187}, "up": {"src": "assets/sprites/mob_eclipse_shard/up.webp", "w": 95, "h": 187}, "left": {"src": "assets/sprites/mob_eclipse_shard/left.webp", "w": 84, "h": 190}, "right": {"src": "assets/sprites/mob_eclipse_shard/right.webp", "w": 84, "h": 190}}},
+  "mob_spark_crab": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_spark_crab/down.webp", "w": 203, "h": 184}, "up": {"src": "assets/sprites/mob_spark_crab/up.webp", "w": 201, "h": 190}, "left": {"src": "assets/sprites/mob_spark_crab/left.webp", "w": 193, "h": 179}, "right": {"src": "assets/sprites/mob_spark_crab/right.webp", "w": 202, "h": 179}}},
+  "mob_cloud_harpy": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_cloud_harpy/down.webp", "w": 114, "h": 184}, "up": {"src": "assets/sprites/mob_cloud_harpy/up.webp", "w": 115, "h": 183}, "left": {"src": "assets/sprites/mob_cloud_harpy/left.webp", "w": 91, "h": 189}, "right": {"src": "assets/sprites/mob_cloud_harpy/right.webp", "w": 90, "h": 190}}},
+  "mob_water_automaton": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_water_automaton/down.webp", "w": 127, "h": 189}, "up": {"src": "assets/sprites/mob_water_automaton/up.webp", "w": 128, "h": 185}, "left": {"src": "assets/sprites/mob_water_automaton/left.webp", "w": 83, "h": 190}, "right": {"src": "assets/sprites/mob_water_automaton/right.webp", "w": 82, "h": 190}}},
+  "mob_ball_spirit": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_ball_spirit/down.webp", "w": 152, "h": 190}, "up": {"src": "assets/sprites/mob_ball_spirit/up.webp", "w": 153, "h": 186}, "left": {"src": "assets/sprites/mob_ball_spirit/left.webp", "w": 156, "h": 178}, "right": {"src": "assets/sprites/mob_ball_spirit/right.webp", "w": 140, "h": 178}}},
+  "mob_storm_phantom": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_storm_phantom/down.webp", "w": 106, "h": 189}, "up": {"src": "assets/sprites/mob_storm_phantom/up.webp", "w": 105, "h": 190}, "left": {"src": "assets/sprites/mob_storm_phantom/left.webp", "w": 91, "h": 186}, "right": {"src": "assets/sprites/mob_storm_phantom/right.webp", "w": 92, "h": 186}}},
+  "mob_ash_hound": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_ash_hound/down.webp", "w": 79, "h": 190}, "up": {"src": "assets/sprites/mob_ash_hound/up.webp", "w": 70, "h": 190}, "left": {"src": "assets/sprites/mob_ash_hound/left.webp", "w": 182, "h": 185}, "right": {"src": "assets/sprites/mob_ash_hound/right.webp", "w": 186, "h": 186}}},
+  "mob_forge_caster": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_forge_caster/down.webp", "w": 146, "h": 184}, "up": {"src": "assets/sprites/mob_forge_caster/up.webp", "w": 148, "h": 184}, "left": {"src": "assets/sprites/mob_forge_caster/left.webp", "w": 79, "h": 188}, "right": {"src": "assets/sprites/mob_forge_caster/right.webp", "w": 78, "h": 190}}},
+  "mob_rune_imp": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_rune_imp/down.webp", "w": 138, "h": 190}, "up": {"src": "assets/sprites/mob_rune_imp/up.webp", "w": 140, "h": 188}, "left": {"src": "assets/sprites/mob_rune_imp/left.webp", "w": 129, "h": 187}, "right": {"src": "assets/sprites/mob_rune_imp/right.webp", "w": 129, "h": 187}}},
+  "mob_magma_serpent": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_magma_serpent/down.webp", "w": 103, "h": 189}, "up": {"src": "assets/sprites/mob_magma_serpent/up.webp", "w": 103, "h": 190}, "left": {"src": "assets/sprites/mob_magma_serpent/left.webp", "w": 101, "h": 187}, "right": {"src": "assets/sprites/mob_magma_serpent/right.webp", "w": 103, "h": 189}}},
+  "mob_ash_ghost": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_ash_ghost/down.webp", "w": 85, "h": 189}, "up": {"src": "assets/sprites/mob_ash_ghost/up.webp", "w": 85, "h": 190}, "left": {"src": "assets/sprites/mob_ash_ghost/left.webp", "w": 55, "h": 188}, "right": {"src": "assets/sprites/mob_ash_ghost/right.webp", "w": 56, "h": 189}}},
+  "mob_star_nymph": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_star_nymph/down.webp", "w": 100, "h": 188}, "up": {"src": "assets/sprites/mob_star_nymph/up.webp", "w": 102, "h": 188}, "left": {"src": "assets/sprites/mob_star_nymph/left.webp", "w": 112, "h": 189}, "right": {"src": "assets/sprites/mob_star_nymph/right.webp", "w": 114, "h": 190}}},
+  "mob_mirror_double": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_mirror_double/down.webp", "w": 99, "h": 190}, "up": {"src": "assets/sprites/mob_mirror_double/up.webp", "w": 98, "h": 188}, "left": {"src": "assets/sprites/mob_mirror_double/left.webp", "w": 89, "h": 186}, "right": {"src": "assets/sprites/mob_mirror_double/right.webp", "w": 89, "h": 186}}},
+  "mob_crystal_wyvern": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_crystal_wyvern/down.webp", "w": 138, "h": 175}, "up": {"src": "assets/sprites/mob_crystal_wyvern/up.webp", "w": 133, "h": 190}, "left": {"src": "assets/sprites/mob_crystal_wyvern/left.webp", "w": 151, "h": 172}, "right": {"src": "assets/sprites/mob_crystal_wyvern/right.webp", "w": 150, "h": 174}}},
+  "mob_fallen_herald": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_fallen_herald/down.webp", "w": 122, "h": 189}, "up": {"src": "assets/sprites/mob_fallen_herald/up.webp", "w": 113, "h": 187}, "left": {"src": "assets/sprites/mob_fallen_herald/left.webp", "w": 99, "h": 190}, "right": {"src": "assets/sprites/mob_fallen_herald/right.webp", "w": 96, "h": 190}}},
+  "mob_star_shard": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_star_shard/down.webp", "w": 98, "h": 188}, "up": {"src": "assets/sprites/mob_star_shard/up.webp", "w": 98, "h": 190}, "left": {"src": "assets/sprites/mob_star_shard/left.webp", "w": 68, "h": 187}, "right": {"src": "assets/sprites/mob_star_shard/right.webp", "w": 69, "h": 188}}},
+  "mob_g_petal_warden": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_petal_warden/down.webp", "w": 95, "h": 188}, "up": {"src": "assets/sprites/mob_g_petal_warden/up.webp", "w": 93, "h": 187}, "left": {"src": "assets/sprites/mob_g_petal_warden/left.webp", "w": 90, "h": 190}, "right": {"src": "assets/sprites/mob_g_petal_warden/right.webp", "w": 96, "h": 188}}},
+  "mob_g_thorn_reaper": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_thorn_reaper/down.webp", "w": 97, "h": 190}, "up": {"src": "assets/sprites/mob_g_thorn_reaper/up.webp", "w": 88, "h": 190}, "left": {"src": "assets/sprites/mob_g_thorn_reaper/left.webp", "w": 91, "h": 186}, "right": {"src": "assets/sprites/mob_g_thorn_reaper/right.webp", "w": 91, "h": 186}}},
+  "mob_g_spring_nymph": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_spring_nymph/down.webp", "w": 95, "h": 190}, "up": {"src": "assets/sprites/mob_g_spring_nymph/up.webp", "w": 98, "h": 189}, "left": {"src": "assets/sprites/mob_g_spring_nymph/left.webp", "w": 91, "h": 181}, "right": {"src": "assets/sprites/mob_g_spring_nymph/right.webp", "w": 95, "h": 181}}},
+  "mob_g_root_sentinel": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_root_sentinel/down.webp", "w": 130, "h": 187}, "up": {"src": "assets/sprites/mob_g_root_sentinel/up.webp", "w": 135, "h": 187}, "left": {"src": "assets/sprites/mob_g_root_sentinel/left.webp", "w": 101, "h": 190}, "right": {"src": "assets/sprites/mob_g_root_sentinel/right.webp", "w": 104, "h": 189}}},
+  "mob_g_gate_bloom": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_gate_bloom/down.webp", "w": 119, "h": 190}, "up": {"src": "assets/sprites/mob_g_gate_bloom/up.webp", "w": 120, "h": 190}, "left": {"src": "assets/sprites/mob_g_gate_bloom/left.webp", "w": 70, "h": 189}, "right": {"src": "assets/sprites/mob_g_gate_bloom/right.webp", "w": 80, "h": 188}}},
+  "mob_g_moon_moth": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_moon_moth/down.webp", "w": 101, "h": 190}, "up": {"src": "assets/sprites/mob_g_moon_moth/up.webp", "w": 98, "h": 184}, "left": {"src": "assets/sprites/mob_g_moon_moth/left.webp", "w": 114, "h": 187}, "right": {"src": "assets/sprites/mob_g_moon_moth/right.webp", "w": 103, "h": 186}}},
+  "mob_g_shade_stalker": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_shade_stalker/down.webp", "w": 108, "h": 190}, "up": {"src": "assets/sprites/mob_g_shade_stalker/up.webp", "w": 108, "h": 188}, "left": {"src": "assets/sprites/mob_g_shade_stalker/left.webp", "w": 101, "h": 190}, "right": {"src": "assets/sprites/mob_g_shade_stalker/right.webp", "w": 103, "h": 189}}},
+  "mob_g_mire_wraith": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_mire_wraith/down.webp", "w": 78, "h": 190}, "up": {"src": "assets/sprites/mob_g_mire_wraith/up.webp", "w": 81, "h": 189}, "left": {"src": "assets/sprites/mob_g_mire_wraith/left.webp", "w": 73, "h": 183}, "right": {"src": "assets/sprites/mob_g_mire_wraith/right.webp", "w": 73, "h": 183}}},
+  "mob_g_moon_knight": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_moon_knight/down.webp", "w": 126, "h": 190}, "up": {"src": "assets/sprites/mob_g_moon_knight/up.webp", "w": 125, "h": 189}, "left": {"src": "assets/sprites/mob_g_moon_knight/left.webp", "w": 98, "h": 189}, "right": {"src": "assets/sprites/mob_g_moon_knight/right.webp", "w": 98, "h": 189}}},
+  "mob_g_eclipse_priest": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_eclipse_priest/down.webp", "w": 102, "h": 190}, "up": {"src": "assets/sprites/mob_g_eclipse_priest/up.webp", "w": 100, "h": 189}, "left": {"src": "assets/sprites/mob_g_eclipse_priest/left.webp", "w": 89, "h": 189}, "right": {"src": "assets/sprites/mob_g_eclipse_priest/right.webp", "w": 97, "h": 190}}},
+  "mob_g_tide_crab": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_tide_crab/down.webp", "w": 222, "h": 190}, "up": {"src": "assets/sprites/mob_g_tide_crab/up.webp", "w": 236, "h": 176}, "left": {"src": "assets/sprites/mob_g_tide_crab/left.webp", "w": 194, "h": 156}, "right": {"src": "assets/sprites/mob_g_tide_crab/right.webp", "w": 201, "h": 158}}},
+  "mob_g_storm_harrier": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_storm_harrier/down.webp", "w": 112, "h": 163}, "up": {"src": "assets/sprites/mob_g_storm_harrier/up.webp", "w": 115, "h": 190}, "left": {"src": "assets/sprites/mob_g_storm_harrier/left.webp", "w": 86, "h": 176}, "right": {"src": "assets/sprites/mob_g_storm_harrier/right.webp", "w": 99, "h": 176}}},
+  "mob_g_pump_sentry": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_pump_sentry/down.webp", "w": 116, "h": 187}, "up": {"src": "assets/sprites/mob_g_pump_sentry/up.webp", "w": 112, "h": 188}, "left": {"src": "assets/sprites/mob_g_pump_sentry/left.webp", "w": 85, "h": 189}, "right": {"src": "assets/sprites/mob_g_pump_sentry/right.webp", "w": 84, "h": 190}}},
+  "mob_g_coil_mage": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_coil_mage/down.webp", "w": 120, "h": 190}, "up": {"src": "assets/sprites/mob_g_coil_mage/up.webp", "w": 123, "h": 190}, "left": {"src": "assets/sprites/mob_g_coil_mage/left.webp", "w": 125, "h": 174}, "right": {"src": "assets/sprites/mob_g_coil_mage/right.webp", "w": 124, "h": 176}}},
+  "mob_g_gale_captain": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_gale_captain/down.webp", "w": 125, "h": 184}, "up": {"src": "assets/sprites/mob_g_gale_captain/up.webp", "w": 131, "h": 185}, "left": {"src": "assets/sprites/mob_g_gale_captain/left.webp", "w": 121, "h": 187}, "right": {"src": "assets/sprites/mob_g_gale_captain/right.webp", "w": 126, "h": 190}}},
+  "mob_g_cinder_hound": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_cinder_hound/down.webp", "w": 96, "h": 190}, "up": {"src": "assets/sprites/mob_g_cinder_hound/up.webp", "w": 89, "h": 180}, "left": {"src": "assets/sprites/mob_g_cinder_hound/left.webp", "w": 200, "h": 168}, "right": {"src": "assets/sprites/mob_g_cinder_hound/right.webp", "w": 191, "h": 168}}},
+  "mob_g_forge_warden": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_forge_warden/down.webp", "w": 122, "h": 188}, "up": {"src": "assets/sprites/mob_g_forge_warden/up.webp", "w": 130, "h": 189}, "left": {"src": "assets/sprites/mob_g_forge_warden/left.webp", "w": 104, "h": 190}, "right": {"src": "assets/sprites/mob_g_forge_warden/right.webp", "w": 102, "h": 187}}},
+  "mob_g_seal_imp": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_seal_imp/down.webp", "w": 108, "h": 181}, "up": {"src": "assets/sprites/mob_g_seal_imp/up.webp", "w": 104, "h": 179}, "left": {"src": "assets/sprites/mob_g_seal_imp/left.webp", "w": 81, "h": 189}, "right": {"src": "assets/sprites/mob_g_seal_imp/right.webp", "w": 88, "h": 190}}},
+  "mob_g_magma_wyrm": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_magma_wyrm/down.webp", "w": 89, "h": 190}, "up": {"src": "assets/sprites/mob_g_magma_wyrm/up.webp", "w": 96, "h": 187}, "left": {"src": "assets/sprites/mob_g_magma_wyrm/left.webp", "w": 99, "h": 178}, "right": {"src": "assets/sprites/mob_g_magma_wyrm/right.webp", "w": 90, "h": 177}}},
+  "mob_g_ash_executioner": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_ash_executioner/down.webp", "w": 119, "h": 187}, "up": {"src": "assets/sprites/mob_g_ash_executioner/up.webp", "w": 134, "h": 186}, "left": {"src": "assets/sprites/mob_g_ash_executioner/left.webp", "w": 114, "h": 189}, "right": {"src": "assets/sprites/mob_g_ash_executioner/right.webp", "w": 112, "h": 190}}},
+  "mob_g_star_dancer": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_star_dancer/down.webp", "w": 103, "h": 189}, "up": {"src": "assets/sprites/mob_g_star_dancer/up.webp", "w": 123, "h": 189}, "left": {"src": "assets/sprites/mob_g_star_dancer/left.webp", "w": 103, "h": 189}, "right": {"src": "assets/sprites/mob_g_star_dancer/right.webp", "w": 103, "h": 189}}},
+  "mob_g_mirror_blade": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_mirror_blade/down.webp", "w": 109, "h": 190}, "up": {"src": "assets/sprites/mob_g_mirror_blade/up.webp", "w": 119, "h": 187}, "left": {"src": "assets/sprites/mob_g_mirror_blade/left.webp", "w": 110, "h": 188}, "right": {"src": "assets/sprites/mob_g_mirror_blade/right.webp", "w": 114, "h": 189}}},
+  "mob_g_crystal_drake": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_crystal_drake/down.webp", "w": 124, "h": 190}, "up": {"src": "assets/sprites/mob_g_crystal_drake/up.webp", "w": 131, "h": 186}, "left": {"src": "assets/sprites/mob_g_crystal_drake/left.webp", "w": 111, "h": 187}, "right": {"src": "assets/sprites/mob_g_crystal_drake/right.webp", "w": 108, "h": 187}}},
+  "mob_g_fallen_seraph": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_fallen_seraph/down.webp", "w": 128, "h": 190}, "up": {"src": "assets/sprites/mob_g_fallen_seraph/up.webp", "w": 128, "h": 190}, "left": {"src": "assets/sprites/mob_g_fallen_seraph/left.webp", "w": 90, "h": 178}, "right": {"src": "assets/sprites/mob_g_fallen_seraph/right.webp", "w": 90, "h": 179}}},
+  "mob_g_constellation": {"kind": "four_dir", "pivot": [0.5, 0.97], "frames": {"down": {"src": "assets/sprites/mob_g_constellation/down.webp", "w": 109, "h": 190}, "up": {"src": "assets/sprites/mob_g_constellation/up.webp", "w": 108, "h": 188}, "left": {"src": "assets/sprites/mob_g_constellation/left.webp", "w": 86, "h": 190}, "right": {"src": "assets/sprites/mob_g_constellation/right.webp", "w": 95, "h": 186}}},
+  "hero_cat": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/hero_cat/down.png",
+     "w": 96,
+     "h": 175
+    },
+    "up": {
+     "src": "assets/sprites/hero_cat/up.png",
+     "w": 98,
+     "h": 173
+    },
+    "right": {
+     "src": "assets/sprites/hero_cat/right.png",
+     "w": 114,
+     "h": 180
+    },
+    "left": {
+     "src": "assets/sprites/hero_cat/left.png",
+     "w": 114,
+     "h": 180
+    }
+   }
+  },
+  "hero_angel_night": {"kind": "four_dir", "pivot": [0.5, 0.94], "frames": {"down": {"src": "assets/sprites/hero_angel_night/down.png", "w": 129, "h": 180}, "up": {"src": "assets/sprites/hero_angel_night/up.png", "w": 129, "h": 180}, "right": {"src": "assets/sprites/hero_angel_night/right.png", "w": 92, "h": 180}, "left": {"src": "assets/sprites/hero_angel_night/left.png", "w": 92, "h": 180}}},
+  "hero_fox_snow": {"kind": "four_dir", "pivot": [0.5, 0.94], "frames": {"down": {"src": "assets/sprites/hero_fox_snow/down.png", "w": 157, "h": 180}, "up": {"src": "assets/sprites/hero_fox_snow/up.png", "w": 153, "h": 180}, "right": {"src": "assets/sprites/hero_fox_snow/right.png", "w": 114, "h": 180}, "left": {"src": "assets/sprites/hero_fox_snow/left.png", "w": 114, "h": 180}}},
+  "hero_golem_amethyst": {"kind": "four_dir", "pivot": [0.5, 0.94], "frames": {"down": {"src": "assets/sprites/hero_golem_amethyst/down.png", "w": 101, "h": 180}, "up": {"src": "assets/sprites/hero_golem_amethyst/up.png", "w": 103, "h": 180}, "right": {"src": "assets/sprites/hero_golem_amethyst/right.png", "w": 86, "h": 180}, "left": {"src": "assets/sprites/hero_golem_amethyst/left.png", "w": 86, "h": 180}}},
+  "hero_griffin_admiral": {"kind": "four_dir", "pivot": [0.5, 0.94], "frames": {"down": {"src": "assets/sprites/hero_griffin_admiral/down.png", "w": 117, "h": 180}, "up": {"src": "assets/sprites/hero_griffin_admiral/up.png", "w": 117, "h": 180}, "right": {"src": "assets/sprites/hero_griffin_admiral/right.png", "w": 104, "h": 180}, "left": {"src": "assets/sprites/hero_griffin_admiral/left.png", "w": 104, "h": 180}}},
+  "hero_lizard_pirate": {"kind": "four_dir", "pivot": [0.5, 0.94], "frames": {"down": {"src": "assets/sprites/hero_lizard_pirate/down.png", "w": 95, "h": 180}, "up": {"src": "assets/sprites/hero_lizard_pirate/up.png", "w": 92, "h": 180}, "right": {"src": "assets/sprites/hero_lizard_pirate/right.png", "w": 101, "h": 180}, "left": {"src": "assets/sprites/hero_lizard_pirate/left.png", "w": 101, "h": 180}}},
+  "hero_medusa_desert": {"kind": "four_dir", "pivot": [0.5, 0.94], "frames": {"down": {"src": "assets/sprites/hero_medusa_desert/down.png", "w": 76, "h": 180}, "up": {"src": "assets/sprites/hero_medusa_desert/up.png", "w": 74, "h": 180}, "right": {"src": "assets/sprites/hero_medusa_desert/right.png", "w": 65, "h": 180}, "left": {"src": "assets/sprites/hero_medusa_desert/left.png", "w": 65, "h": 180}}},
+  "hero_siren_pearl": {"kind": "four_dir", "pivot": [0.5, 0.94], "frames": {"down": {"src": "assets/sprites/hero_siren_pearl/down.png", "w": 59, "h": 180}, "up": {"src": "assets/sprites/hero_siren_pearl/up.png", "w": 55, "h": 180}, "right": {"src": "assets/sprites/hero_siren_pearl/right.png", "w": 71, "h": 180}, "left": {"src": "assets/sprites/hero_siren_pearl/left.png", "w": 71, "h": 180}}},
+  "hero_werewolf_ronin": {"kind": "four_dir", "pivot": [0.5, 0.94], "frames": {"down": {"src": "assets/sprites/hero_werewolf_ronin/down.png", "w": 80, "h": 180}, "up": {"src": "assets/sprites/hero_werewolf_ronin/up.png", "w": 80, "h": 180}, "right": {"src": "assets/sprites/hero_werewolf_ronin/right.png", "w": 84, "h": 180}, "left": {"src": "assets/sprites/hero_werewolf_ronin/left.png", "w": 84, "h": 180}}},
+  "hero_witch_autumn": {"kind": "four_dir", "pivot": [0.5, 0.94], "frames": {"down": {"src": "assets/sprites/hero_witch_autumn/down.png", "w": 79, "h": 180}, "up": {"src": "assets/sprites/hero_witch_autumn/up.png", "w": 78, "h": 180}, "right": {"src": "assets/sprites/hero_witch_autumn/right.png", "w": 73, "h": 180}, "left": {"src": "assets/sprites/hero_witch_autumn/left.png", "w": 73, "h": 180}}},
+  "hero_cat_pilot": {"kind": "four_dir", "pivot": [0.5, 0.94], "frames": {"down": {"src": "assets/sprites/hero_cat_pilot/down.png", "w": 95, "h": 175}, "up": {"src": "assets/sprites/hero_cat_pilot/up.png", "w": 97, "h": 173}, "right": {"src": "assets/sprites/hero_cat_pilot/right.png", "w": 111, "h": 180}, "left": {"src": "assets/sprites/hero_cat_pilot/left.png", "w": 111, "h": 180}}},
+  "hero_cat_samurai": {"kind": "four_dir", "pivot": [0.5, 0.94], "frames": {"down": {"src": "assets/sprites/hero_cat_samurai/down.png", "w": 101, "h": 175}, "up": {"src": "assets/sprites/hero_cat_samurai/up.png", "w": 98, "h": 173}, "right": {"src": "assets/sprites/hero_cat_samurai/right.png", "w": 109, "h": 180}, "left": {"src": "assets/sprites/hero_cat_samurai/left.png", "w": 109, "h": 180}}},
+  "npc_merchant": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/npc_merchant/down.png",
+     "w": 112,
+     "h": 170
+    },
+    "up": {
+     "src": "assets/sprites/npc_merchant/up.png",
+     "w": 114,
+     "h": 163
+    },
+    "left": {
+     "src": "assets/sprites/npc_merchant/left.png",
+     "w": 65,
+     "h": 170
+    },
+    "right": {
+     "src": "assets/sprites/npc_merchant/right.png",
+     "w": 65,
+     "h": 163
+    }
+   }
+  },
+  "npc_grocer": {"kind": "four_dir", "pivot": [0.5, 0.94], "frames": {"down": {"src": "assets/sprites/npc_grocer/down.png", "w": 98, "h": 170}, "up": {"src": "assets/sprites/npc_grocer/up.png", "w": 98, "h": 170}, "right": {"src": "assets/sprites/npc_grocer/right.png", "w": 98, "h": 170}, "left": {"src": "assets/sprites/npc_grocer/left.png", "w": 98, "h": 170}}},
+  "npc_keeper": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/npc_keeper/down.png",
+     "w": 93,
+     "h": 170
+    },
+    "up": {
+     "src": "assets/sprites/npc_keeper/up.png",
+     "w": 92,
+     "h": 168
+    },
+    "left": {
+     "src": "assets/sprites/npc_keeper/left.png",
+     "w": 76,
+     "h": 169
+    },
+    "right": {
+     "src": "assets/sprites/npc_keeper/right.png",
+     "w": 78,
+     "h": 169
+    }
+   }
+  },
+  "npc_mentor": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/npc_mentor/down.png",
+     "w": 81,
+     "h": 170
+    },
+    "up": {
+     "src": "assets/sprites/npc_mentor/up.png",
+     "w": 82,
+     "h": 166
+    },
+    "left": {
+     "src": "assets/sprites/npc_mentor/left.png",
+     "w": 78,
+     "h": 170
+    },
+    "right": {
+     "src": "assets/sprites/npc_mentor/right.png",
+     "w": 74,
+     "h": 166
+    }
+   }
+  },
+  "npc_smith": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/npc_smith/down.png",
+     "w": 101,
+     "h": 170
+    },
+    "up": {
+     "src": "assets/sprites/npc_smith/up.png",
+     "w": 84,
+     "h": 169
+    },
+    "left": {
+     "src": "assets/sprites/npc_smith/left.png",
+     "w": 87,
+     "h": 169
+    },
+    "right": {
+     "src": "assets/sprites/npc_smith/right.png",
+     "w": 86,
+     "h": 169
+    }
+   }
+  },
+  "mob_petal_spirit": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/mob_petal_spirit/down.png",
+     "w": 195,
+     "h": 149
+    },
+    "up": {
+     "src": "assets/sprites/mob_petal_spirit/up.png",
+     "w": 206,
+     "h": 148
+    },
+    "left": {
+     "src": "assets/sprites/mob_petal_spirit/left.png",
+     "w": 177,
+     "h": 150
+    },
+    "right": {
+     "src": "assets/sprites/mob_petal_spirit/right.png",
+     "w": 176,
+     "h": 149
+    }
+   }
+  },
+  "mob_thorn_mantis": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/mob_thorn_mantis/down.png",
+     "w": 198,
+     "h": 186
+    },
+    "up": {
+     "src": "assets/sprites/mob_thorn_mantis/up.png",
+     "w": 193,
+     "h": 188
+    },
+    "left": {
+     "src": "assets/sprites/mob_thorn_mantis/left.png",
+     "w": 180,
+     "h": 186
+    },
+    "right": {
+     "src": "assets/sprites/mob_thorn_mantis/right.png",
+     "w": 186,
+     "h": 190
+    }
+   }
+  },
+  "mob_boar": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/mob_boar/down.png",
+     "w": 150,
+     "h": 190
+    },
+    "up": {
+     "src": "assets/sprites/mob_boar/up.png",
+     "w": 149,
+     "h": 187
+    },
+    "left": {
+     "src": "assets/sprites/mob_boar/left.png",
+     "w": 212,
+     "h": 180
+    },
+    "right": {
+     "src": "assets/sprites/mob_boar/right.png",
+     "w": 214,
+     "h": 180
+    }
+   }
+  },
+  "mob_wolf": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/mob_wolf/down.png",
+     "w": 136,
+     "h": 190
+    },
+    "up": {
+     "src": "assets/sprites/mob_wolf/up.png",
+     "w": 121,
+     "h": 188
+    },
+    "left": {
+     "src": "assets/sprites/mob_wolf/left.png",
+     "w": 202,
+     "h": 190
+    },
+    "right": {
+     "src": "assets/sprites/mob_wolf/right.png",
+     "w": 193,
+     "h": 190
+    }
+   }
+  },
+  "mob_kobold": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/mob_kobold/down.png",
+     "w": 154,
+     "h": 190
+    },
+    "up": {
+     "src": "assets/sprites/mob_kobold/up.png",
+     "w": 159,
+     "h": 181
+    },
+    "left": {
+     "src": "assets/sprites/mob_kobold/left.png",
+     "w": 175,
+     "h": 178
+    },
+    "right": {
+     "src": "assets/sprites/mob_kobold/right.png",
+     "w": 178,
+     "h": 181
+    }
+   }
+  },
+  "mob_kobold_guard": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/mob_kobold_guard/down.png",
+     "w": 117,
+     "h": 183
+    },
+    "up": {
+     "src": "assets/sprites/mob_kobold_guard/up.png",
+     "w": 112,
+     "h": 184
+    },
+    "left": {
+     "src": "assets/sprites/mob_kobold_guard/left.png",
+     "w": 144,
+     "h": 186
+    },
+    "right": {
+     "src": "assets/sprites/mob_kobold_guard/right.png",
+     "w": 126,
+     "h": 190
+    }
+   }
+  },
+  "mob_blossom_guard": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/mob_blossom_guard/down.png",
+     "w": 151,
+     "h": 210
+    },
+    "up": {
+     "src": "assets/sprites/mob_blossom_guard/up.png",
+     "w": 157,
+     "h": 204
+    },
+    "left": {
+     "src": "assets/sprites/mob_blossom_guard/left.png",
+     "w": 152,
+     "h": 209
+    },
+    "right": {
+     "src": "assets/sprites/mob_blossom_guard/right.png",
+     "w": 144,
+     "h": 207
+    }
+   }
+  },
+  "boss_gate_guardian": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_gate_guardian/down.png",
+     "w": 447,
+     "h": 329
+    },
+    "up": {
+     "src": "assets/sprites/boss_gate_guardian/up.png",
+     "w": 454,
+     "h": 340
+    },
+    "left": {
+     "src": "assets/sprites/boss_gate_guardian/left.png",
+     "w": 373,
+     "h": 331
+    },
+    "right": {
+     "src": "assets/sprites/boss_gate_guardian/right.png",
+     "w": 371,
+     "h": 338
+    }
+   }
+  },
+  "mob_lunar_moth": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/mob_lunar_moth/down.png",
+     "w": 205,
+     "h": 165
+    },
+    "up": {
+     "src": "assets/sprites/mob_lunar_moth/up.png",
+     "w": 208,
+     "h": 164
+    },
+    "left": {
+     "src": "assets/sprites/mob_lunar_moth/left.png",
+     "w": 164,
+     "h": 165
+    },
+    "right": {
+     "src": "assets/sprites/mob_lunar_moth/right.png",
+     "w": 167,
+     "h": 170
+    }
+   }
+  },
+  "mob_shadowroot": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/mob_shadowroot/down.png",
+     "w": 152,
+     "h": 194
+    },
+    "up": {
+     "src": "assets/sprites/mob_shadowroot/up.png",
+     "w": 163,
+     "h": 200
+    },
+    "left": {
+     "src": "assets/sprites/mob_shadowroot/left.png",
+     "w": 199,
+     "h": 192
+    },
+    "right": {
+     "src": "assets/sprites/mob_shadowroot/right.png",
+     "w": 210,
+     "h": 195
+    }
+   }
+  },
+  "mob_moonstone": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/mob_moonstone/down.png",
+     "w": 191,
+     "h": 212
+    },
+    "up": {
+     "src": "assets/sprites/mob_moonstone/up.png",
+     "w": 179,
+     "h": 220
+    },
+    "left": {
+     "src": "assets/sprites/mob_moonstone/left.png",
+     "w": 131,
+     "h": 209
+    },
+    "right": {
+     "src": "assets/sprites/mob_moonstone/right.png",
+     "w": 142,
+     "h": 219
+    }
+   }
+  },
+  "boss_eclipse_queen": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_eclipse_queen/down.png",
+     "w": 418,
+     "h": 360
+    },
+    "up": {
+     "src": "assets/sprites/boss_eclipse_queen/up.png",
+     "w": 413,
+     "h": 360
+    },
+    "left": {
+     "src": "assets/sprites/boss_eclipse_queen/left.png",
+     "w": 344,
+     "h": 358
+    },
+    "right": {
+     "src": "assets/sprites/boss_eclipse_queen/right.png",
+     "w": 311,
+     "h": 360
+    }
+   }
+  },
+  "hero_fox": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/hero_fox/down.png",
+     "w": 178,
+     "h": 178
+    },
+    "up": {
+     "src": "assets/sprites/hero_fox/up.png",
+     "w": 177,
+     "h": 174
+    },
+    "right": {
+     "src": "assets/sprites/hero_fox/right.png",
+     "w": 139,
+     "h": 180
+    },
+    "left": {
+     "src": "assets/sprites/hero_fox/left.png",
+     "w": 139,
+     "h": 180
+    }
+   }
+  },
+  "boss_garden_elder": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_garden_elder/down.png",
+     "w": 313,
+     "h": 300
+    }
+   }
+  },
+  "boss_thorn_queen": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_thorn_queen/down.png",
+     "w": 381,
+     "h": 300
+    }
+   }
+  },
+  "boss_spring_keeper": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_spring_keeper/down.png",
+     "w": 310,
+     "h": 300
+    }
+   }
+  },
+  "boss_wood_captain": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_wood_captain/down.png",
+     "w": 346,
+     "h": 300
+    }
+   }
+  },
+  "boss_moth_mother": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_moth_mother/down.png",
+     "w": 343,
+     "h": 300
+    }
+   }
+  },
+  "boss_root_lord": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_root_lord/down.png",
+     "w": 297,
+     "h": 300
+    }
+   }
+  },
+  "boss_fog_warden": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_fog_warden/down.png",
+     "w": 383,
+     "h": 300
+    }
+   }
+  },
+  "boss_moonstone_knight": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_moonstone_knight/down.png",
+     "w": 322,
+     "h": 300
+    }
+   }
+  },
+  "boss_shell_crab": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_shell_crab/down.png",
+     "w": 347,
+     "h": 300
+    }
+   }
+  },
+  "boss_thunder_harpy": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_thunder_harpy/down.png",
+     "w": 326,
+     "h": 300
+    }
+   }
+  },
+  "boss_pump_giant": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_pump_giant/down.png",
+     "w": 332,
+     "h": 300
+    }
+   }
+  },
+  "boss_glass_thunder": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_glass_thunder/down.png",
+     "w": 373,
+     "h": 300
+    }
+   }
+  },
+  "boss_storm_admiral": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_storm_admiral/down.png",
+     "w": 391,
+     "h": 300
+    }
+   }
+  },
+  "boss_ash_beast": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_ash_beast/down.png",
+     "w": 323,
+     "h": 300
+    }
+   }
+  },
+  "boss_chain_smith": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_chain_smith/down.png",
+     "w": 326,
+     "h": 300
+    }
+   }
+  },
+  "boss_seal_master": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_seal_master/down.png",
+     "w": 322,
+     "h": 300
+    }
+   }
+  },
+  "boss_lava_mother": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_lava_mother/down.png",
+     "w": 406,
+     "h": 300
+    }
+   }
+  },
+  "boss_ash_regent": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_ash_regent/down.png",
+     "w": 394,
+     "h": 300
+    }
+   }
+  },
+  "boss_illusion_lady": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_illusion_lady/down.png",
+     "w": 330,
+     "h": 300
+    }
+   }
+  },
+  "boss_mirror_duelist": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_mirror_duelist/down.png",
+     "w": 359,
+     "h": 300
+    }
+   }
+  },
+  "boss_ancient_wyvern": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_ancient_wyvern/down.png",
+     "w": 328,
+     "h": 300
+    }
+   }
+  },
+  "boss_rift_judge": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_rift_judge/down.png",
+     "w": 389,
+     "h": 300
+    }
+   }
+  },
+  "boss_astral_lord": {
+   "kind": "single",
+   "pivot": [
+    0.5,
+    0.92
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/boss_astral_lord/down.png",
+     "w": 401,
+     "h": 300
+    }
+   }
+  },
+  "hero_witch": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.96
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/hero_witch/down.png",
+     "w": 100,
+     "h": 175
+    },
+    "up": {
+     "src": "assets/sprites/hero_witch/up.png",
+     "w": 97,
+     "h": 180
+    },
+    "right": {
+     "src": "assets/sprites/hero_witch/right.png",
+     "w": 82,
+     "h": 170
+    },
+    "left": {
+     "src": "assets/sprites/hero_witch/left.png",
+     "w": 82,
+     "h": 170
+    }
+   }
+  },
+  "hero_siren": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.96
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/hero_siren/down.png",
+     "w": 69,
+     "h": 180
+    },
+    "up": {
+     "src": "assets/sprites/hero_siren/up.png",
+     "w": 67,
+     "h": 173
+    },
+    "right": {
+     "src": "assets/sprites/hero_siren/right.png",
+     "w": 78,
+     "h": 170
+    },
+    "left": {
+     "src": "assets/sprites/hero_siren/left.png",
+     "w": 78,
+     "h": 170
+    }
+   }
+  },
+  "hero_werewolf": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.96
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/hero_werewolf/down.png",
+     "w": 81,
+     "h": 180
+    },
+    "up": {
+     "src": "assets/sprites/hero_werewolf/up.png",
+     "w": 77,
+     "h": 175
+    },
+    "right": {
+     "src": "assets/sprites/hero_werewolf/right.png",
+     "w": 87,
+     "h": 180
+    },
+    "left": {
+     "src": "assets/sprites/hero_werewolf/left.png",
+     "w": 87,
+     "h": 180
+    }
+   }
+  },
+  "hero_lizard": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.96
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/hero_lizard/down.png",
+     "w": 102,
+     "h": 180
+    },
+    "up": {
+     "src": "assets/sprites/hero_lizard/up.png",
+     "w": 97,
+     "h": 175
+    },
+    "right": {
+     "src": "assets/sprites/hero_lizard/right.png",
+     "w": 109,
+     "h": 176
+    },
+    "left": {
+     "src": "assets/sprites/hero_lizard/left.png",
+     "w": 109,
+     "h": 176
+    }
+   }
+  },
+  "hero_golem": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.96
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/hero_golem/down.png",
+     "w": 109,
+     "h": 179
+    },
+    "up": {
+     "src": "assets/sprites/hero_golem/up.png",
+     "w": 109,
+     "h": 176
+    },
+    "right": {
+     "src": "assets/sprites/hero_golem/right.png",
+     "w": 87,
+     "h": 180
+    },
+    "left": {
+     "src": "assets/sprites/hero_golem/left.png",
+     "w": 87,
+     "h": 180
+    }
+   }
+  },
+  "hero_medusa": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.96
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/hero_medusa/down.png",
+     "w": 88,
+     "h": 180
+    },
+    "up": {
+     "src": "assets/sprites/hero_medusa/up.png",
+     "w": 94,
+     "h": 176
+    },
+    "right": {
+     "src": "assets/sprites/hero_medusa/right.png",
+     "w": 83,
+     "h": 178
+    },
+    "left": {
+     "src": "assets/sprites/hero_medusa/left.png",
+     "w": 83,
+     "h": 178
+    }
+   }
+  },
+  "hero_angel": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.96
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/hero_angel/down.png",
+     "w": 146,
+     "h": 180
+    },
+    "up": {
+     "src": "assets/sprites/hero_angel/up.png",
+     "w": 142,
+     "h": 171
+    },
+    "right": {
+     "src": "assets/sprites/hero_angel/right.png",
+     "w": 104,
+     "h": 172
+    },
+    "left": {
+     "src": "assets/sprites/hero_angel/left.png",
+     "w": 104,
+     "h": 172
+    }
+   }
+  },
+  "hero_griffin": {
+   "kind": "four_dir",
+   "pivot": [
+    0.5,
+    0.96
+   ],
+   "frames": {
+    "down": {
+     "src": "assets/sprites/hero_griffin/down.png",
+     "w": 123,
+     "h": 180
+    },
+    "up": {
+     "src": "assets/sprites/hero_griffin/up.png",
+     "w": 121,
+     "h": 177
+    },
+    "right": {
+     "src": "assets/sprites/hero_griffin/right.png",
+     "w": 117,
+     "h": 178
+    },
+    "left": {
+     "src": "assets/sprites/hero_griffin/left.png",
+     "w": 117,
+     "h": 178
+    }
+   }
+  }
+ },
+ "townFx": [
+  {"src": "assets/town/pond_ne.webp", "x": 0.74435, "y": 0.34603, "w": 0.11915, "h": 0.07778, "fw": 250, "fh": 109, "n": 16, "cols": 4, "fps": 8},
+  {"src": "assets/town/waterfall_left.webp", "x": 0.08471, "y": 0.32706, "w": 0.14392, "h": 0.21381, "fw": 303, "fh": 300, "n": 16, "cols": 4, "fps": 8},
+  {"src": "assets/town/pond_sw.webp", "x": 0.24262, "y": 0.64225, "w": 0.11625, "h": 0.17606, "fw": 244, "fh": 247, "n": 16, "cols": 4, "fps": 8},
+  {"src": "assets/town/crystals.webp", "x": 0.43033, "y": 0.65137, "w": 0.14071, "h": 0.21175, "fw": 296, "fh": 297, "n": 16, "cols": 4, "fps": 8},
+  {"src": "assets/town/smithy.webp", "x": 0.78083, "y": 0.36625, "w": 0.13125, "h": 0.1975, "fw": 276, "fh": 277, "n": 16, "cols": 4, "fps": 8},
+  {"src": "assets/town/fall_sw.webp", "x": 0.161, "y": 0.7615, "w": 0.158, "h": 0.237, "fw": 332, "fh": 332, "n": 16, "cols": 4, "fps": 8},
+  {"src": "assets/town/fall_s.webp", "x": 0.59425, "y": 0.78206, "w": 0.14483, "h": 0.21656, "fw": 304, "fh": 304, "n": 16, "cols": 4, "fps": 8},
+  {"src": "assets/town/fall_se.webp", "x": 0.77671, "y": 0.72169, "w": 0.1155, "h": 0.17719, "fw": 243, "fh": 248, "n": 16, "cols": 4, "fps": 8},
+  {"src": "assets/town/market.webp", "x": 0.23083, "y": 0.48125, "w": 0.13167, "h": 0.19125, "fw": 277, "fh": 268, "n": 16, "cols": 4, "fps": 8},
+  {"src": "assets/town/garden_nw.webp", "x": 0.16092, "y": 0.13138, "w": 0.14483, "h": 0.21656, "fw": 304, "fh": 304, "n": 16, "cols": 4, "fps": 8},
+  {"src": "assets/town/garden_e.webp", "x": 0.59425, "y": 0.43137, "w": 0.14483, "h": 0.21725, "fw": 304, "fh": 304, "n": 16, "cols": 4, "fps": 8},
+  {"src": "assets/town/sakura_n.webp", "x": 0.58121, "y": 0.04225, "w": 0.07583, "h": 0.12687, "fw": 159, "fh": 178, "n": 16, "cols": 4, "fps": 8},
+  {"src": "assets/town/fountain.webp", "x": 0.45288, "y": 0.42675, "w": 0.09158, "h": 0.10238, "fw": 193, "fh": 143, "n": 16, "cols": 4, "fps": 8}
+ ],
+ "icons": {
+  "art_altar_royal": "assets/icons/art/altar_royal.webp",
+  "art_altar_sky": "assets/icons/art/altar_sky.webp",
+  "art_altar_wheels": "assets/icons/art/altar_wheels.webp",
+  "art_altar_cats": "assets/icons/art/altar_cats.webp",
+  "art_altar_travel": "assets/icons/art/altar_travel.webp",
+  "art_altar_star": "assets/icons/art/altar_star.webp",
+  "art_altar_beast": "assets/icons/art/altar_beast.webp",
+  "art_altar_style": "assets/icons/art/altar_style.webp",
+  "art_altar_gold": "assets/icons/art/altar_gold.webp",
+  "art_altar_silver": "assets/icons/art/altar_silver.webp",
+  "art_altar_wood": "assets/icons/art/altar_wood.webp",
+  "w_sword": "assets/icons/w_sword.png",
+  "w_dark_sword": "assets/icons/w_dark_sword.png",
+  "w_wave_dagger": "assets/icons/w_wave_dagger.png",
+  "w_bone_blade": "assets/icons/w_bone_blade.png",
+  "w_scimitar": "assets/icons/w_scimitar.png",
+  "w_nature_staff": "assets/icons/w_nature_staff.png",
+  "e_shield": "assets/icons/e_shield.png",
+  "e_cloak": "assets/icons/e_cloak.png",
+  "e_torch": "assets/icons/e_torch.png",
+  "p_small": "assets/icons/p_small.png",
+  "p_big": "assets/icons/p_big.png",
+  "m_fur": "assets/icons/m_fur.png",
+  "m_fang": "assets/icons/m_fang.png",
+  "m_plate": "assets/icons/m_plate.png",
+  "w_cls_sword": "assets/icons/w_cls_sword.png",
+  "w_cls_dagger": "assets/icons/w_cls_dagger.png",
+  "w_cls_mace": "assets/icons/w_cls_mace.png",
+  "w_cls_spear": "assets/icons/w_cls_spear.png",
+  "w_cls_hammer": "assets/icons/w_cls_hammer.png",
+  "w_cls_bow": "assets/icons/w_cls_bow.png",
+  "w_cls_staff": "assets/icons/w_cls_staff.png",
+  "w_cls_wand": "assets/icons/w_cls_wand.png",
+  "w_cls_axe": "assets/icons/w_cls_axe.png",
+  "w_cls_scythe": "assets/icons/w_cls_scythe.png",
+  "w_cls_katana": "assets/icons/w_cls_katana.png",
+  "w_cls_fists": "assets/icons/w_cls_fists.png",
+  "w_cls_whip": "assets/icons/w_cls_whip.png",
+  "w_cls_crossbow": "assets/icons/w_cls_crossbow.png",
+  "w_cls_chakram": "assets/icons/w_cls_chakram.png",
+  "w_cls_tome": "assets/icons/w_cls_tome.png",
+  "e_robe": "assets/icons/e_robe.png",
+  "e_leather": "assets/icons/e_leather.png",
+  "e_plate": "assets/icons/e_plate.png",
+  "e_scale": "assets/icons/e_scale.png",
+  "e_mantle": "assets/icons/e_mantle.png",
+  "i_rage": "assets/icons/i_rage.png",
+  "i_armor": "assets/icons/i_armor.png",
+  "i_speed": "assets/icons/i_speed.png",
+  "i_bomb": "assets/icons/i_bomb.png",
+  "h_cap": "assets/icons/h_cap.png",
+  "h_iron": "assets/icons/h_iron.png",
+  "h_hood": "assets/icons/h_hood.png",
+  "h_kabuto": "assets/icons/h_kabuto.png",
+  "h_circlet": "assets/icons/h_circlet.png",
+  "h_storm": "assets/icons/h_storm.png",
+  "h_horned": "assets/icons/h_horned.png",
+  "h_ember": "assets/icons/h_ember.png",
+  "h_halo": "assets/icons/h_halo.png",
+  "h_star": "assets/icons/h_star.png",
+  "art_w_novice_sword": "assets/icons/art/w_novice_sword.webp",
+  "art_w_fey_fan": "assets/icons/art/w_fey_fan.webp",
+  "art_w_angel_shield": "assets/icons/art/w_angel_shield.webp",
+  "art_w_water_wand": "assets/icons/art/w_water_wand.webp",
+  "art_w_dark_claws": "assets/icons/art/w_dark_claws.webp",
+  "art_w_nature_hammer": "assets/icons/art/w_nature_hammer.webp",
+  "art_w_dragon_spear": "assets/icons/art/w_dragon_spear.webp",
+  "art_w_dark_staff": "assets/icons/art/w_dark_staff.webp",
+  "art_w_curse_wand": "assets/icons/art/w_curse_wand.webp",
+  "art_w_toxin_blades": "assets/icons/art/w_toxin_blades.webp",
+  "art_w_wind_dagger": "assets/icons/art/w_wind_dagger.webp",
+  "art_w_student_staff": "assets/icons/art/w_student_staff.webp",
+  "art_w_traveler_bow": "assets/icons/art/w_traveler_bow.webp",
+  "art_w_dawn_spear": "assets/icons/art/w_dawn_spear.webp",
+  "art_w_watch_mace": "assets/icons/art/w_watch_mace.webp",
+  "art_w_spring_staff": "assets/icons/art/w_spring_staff.webp",
+  "art_w_dew_blades": "assets/icons/art/w_dew_blades.webp",
+  "art_w_sakura_wand": "assets/icons/art/w_sakura_wand.webp",
+  "art_w_watch_crossbow": "assets/icons/art/w_watch_crossbow.webp",
+  "art_w_thorn_blade": "assets/icons/art/w_thorn_blade.webp",
+  "art_w_gate_talwar": "assets/icons/art/w_gate_talwar.webp",
+  "art_w_moon_spear": "assets/icons/art/w_moon_spear.webp",
+  "art_w_silent_wand": "assets/icons/art/w_silent_wand.webp",
+  "art_w_tide_mace": "assets/icons/art/w_tide_mace.webp",
+  "art_w_deep_staff": "assets/icons/art/w_deep_staff.webp",
+  "art_w_silver_bow": "assets/icons/art/w_silver_bow.webp",
+  "art_w_nightwind_daggers": "assets/icons/art/w_nightwind_daggers.webp",
+  "art_w_moonglass_blade": "assets/icons/art/w_moonglass_blade.webp",
+  "art_w_eclipse_relic": "assets/icons/art/w_eclipse_relic.webp",
+  "art_w_storm_blade": "assets/icons/art/w_storm_blade.webp",
+  "art_w_copper_mace": "assets/icons/art/w_copper_mace.webp",
+  "art_w_harpy_blades": "assets/icons/art/w_harpy_blades.webp",
+  "art_w_rod_spear": "assets/icons/art/w_rod_spear.webp",
+  "art_w_hydro_hammer": "assets/icons/art/w_hydro_hammer.webp",
+  "art_w_rain_bow": "assets/icons/art/w_rain_bow.webp",
+  "art_w_ball_staff": "assets/icons/art/w_ball_staff.webp",
+  "art_w_tide_wand": "assets/icons/art/w_tide_wand.webp",
+  "art_w_admiral_relic": "assets/icons/art/w_admiral_relic.webp",
+  "art_w_furnace_saber": "assets/icons/art/w_furnace_saber.webp",
+  "art_w_obsidian_hammer": "assets/icons/art/w_obsidian_hammer.webp",
+  "art_w_ash_blades": "assets/icons/art/w_ash_blades.webp",
+  "art_w_basalt_pike": "assets/icons/art/w_basalt_pike.webp",
+  "art_w_coal_bow": "assets/icons/art/w_coal_bow.webp",
+  "art_w_seal_staff": "assets/icons/art/w_seal_staff.webp",
+  "art_w_lava_wand": "assets/icons/art/w_lava_wand.webp",
+  "art_w_obsidian_mace": "assets/icons/art/w_obsidian_mace.webp",
+  "art_w_regent_relic": "assets/icons/art/w_regent_relic.webp",
+  "art_w_crown_sword": "assets/icons/art/w_crown_sword.webp",
+  "art_w_star_mace": "assets/icons/art/w_star_mace.webp",
+  "art_w_mirror_daggers": "assets/icons/art/w_mirror_daggers.webp",
+  "art_w_cliff_spear": "assets/icons/art/w_cliff_spear.webp",
+  "art_w_judge_hammer": "assets/icons/art/w_judge_hammer.webp",
+  "art_w_star_bow": "assets/icons/art/w_star_bow.webp",
+  "art_w_phase_staff": "assets/icons/art/w_phase_staff.webp",
+  "art_w_garden_wand": "assets/icons/art/w_garden_wand.webp",
+  "art_w_astral_relic": "assets/icons/art/w_astral_relic.webp",
+  "art_w_wood_axe": "assets/icons/art/w_wood_axe.webp",
+  "art_w_moon_axe": "assets/icons/art/w_moon_axe.webp",
+  "art_w_storm_axe": "assets/icons/art/w_storm_axe.webp",
+  "art_w_ember_axe": "assets/icons/art/w_ember_axe.webp",
+  "art_w_star_axe": "assets/icons/art/w_star_axe.webp",
+  "art_w_petal_scythe": "assets/icons/art/w_petal_scythe.webp",
+  "art_w_eclipse_scythe": "assets/icons/art/w_eclipse_scythe.webp",
+  "art_w_tide_scythe": "assets/icons/art/w_tide_scythe.webp",
+  "art_w_ash_scythe": "assets/icons/art/w_ash_scythe.webp",
+  "art_w_void_scythe": "assets/icons/art/w_void_scythe.webp",
+  "art_w_sakura_katana": "assets/icons/art/w_sakura_katana.webp",
+  "art_w_mist_katana": "assets/icons/art/w_mist_katana.webp",
+  "art_w_thunder_katana": "assets/icons/art/w_thunder_katana.webp",
+  "art_w_magma_katana": "assets/icons/art/w_magma_katana.webp",
+  "art_w_dragon_katana": "assets/icons/art/w_dragon_katana.webp",
+  "art_w_stone_fists": "assets/icons/art/w_stone_fists.webp",
+  "art_w_shadow_fists": "assets/icons/art/w_shadow_fists.webp",
+  "art_w_spark_fists": "assets/icons/art/w_spark_fists.webp",
+  "art_w_forge_fists": "assets/icons/art/w_forge_fists.webp",
+  "art_w_comet_fists": "assets/icons/art/w_comet_fists.webp",
+  "art_w_vine_whip": "assets/icons/art/w_vine_whip.webp",
+  "art_w_thorn_whip": "assets/icons/art/w_thorn_whip.webp",
+  "art_w_chain_whip": "assets/icons/art/w_chain_whip.webp",
+  "art_w_lava_whip": "assets/icons/art/w_lava_whip.webp",
+  "art_w_seraph_whip": "assets/icons/art/w_seraph_whip.webp",
+  "art_w_hunter_crossbow": "assets/icons/art/w_hunter_crossbow.webp",
+  "art_w_ruin_crossbow": "assets/icons/art/w_ruin_crossbow.webp",
+  "art_w_harpoon_crossbow": "assets/icons/art/w_harpoon_crossbow.webp",
+  "art_w_siege_crossbow": "assets/icons/art/w_siege_crossbow.webp",
+  "art_w_astral_crossbow": "assets/icons/art/w_astral_crossbow.webp",
+  "art_w_moon_ring": "assets/icons/art/w_moon_ring.webp",
+  "art_w_tide_chakram": "assets/icons/art/w_tide_chakram.webp",
+  "art_w_storm_chakram": "assets/icons/art/w_storm_chakram.webp",
+  "art_w_sun_chakram": "assets/icons/art/w_sun_chakram.webp",
+  "art_w_halo_chakram": "assets/icons/art/w_halo_chakram.webp",
+  "art_w_herb_tome": "assets/icons/art/w_herb_tome.webp",
+  "art_w_moon_tome": "assets/icons/art/w_moon_tome.webp",
+  "art_w_storm_tome": "assets/icons/art/w_storm_tome.webp",
+  "art_w_demon_tome": "assets/icons/art/w_demon_tome.webp",
+  "art_w_star_tome": "assets/icons/art/w_star_tome.webp",
+  "art_w_moon_hammer": "assets/icons/art/w_moon_hammer.webp",
+  "art_w_fox_fan": "assets/icons/art/w_fox_fan.webp",
+  "art_w_eclipse_bow": "assets/icons/art/w_eclipse_bow.webp",
+  "art_w_storm_spear": "assets/icons/art/w_storm_spear.webp",
+  "art_w_ember_mace": "assets/icons/art/w_ember_mace.webp",
+  "art_w_crown_staff": "assets/icons/art/w_crown_staff.webp",
+  "art_w_sailor_sword": "assets/icons/art/w_sailor_sword.webp",
+  "art_w_ash_dagger": "assets/icons/art/w_ash_dagger.webp",
+  "art_w_star_wand": "assets/icons/art/w_star_wand.webp",
+  "art_a_cloak": "assets/icons/art/a_cloak.webp",
+  "art_a_leather": "assets/icons/art/a_leather.webp",
+  "art_a_dawn_shield": "assets/icons/art/a_dawn_shield.webp",
+  "art_a_moon_armor": "assets/icons/art/a_moon_armor.webp",
+  "art_a_ruin_shield": "assets/icons/art/a_ruin_shield.webp",
+  "art_a_copper": "assets/icons/art/a_copper.webp",
+  "art_a_obsidian": "assets/icons/art/a_obsidian.webp",
+  "art_a_star": "assets/icons/art/a_star.webp",
+  "art_a_herb_robe": "assets/icons/art/a_herb_robe.webp",
+  "art_a_sakura_scale": "assets/icons/art/a_sakura_scale.webp",
+  "art_a_moon_robe": "assets/icons/art/a_moon_robe.webp",
+  "art_a_tide_leather": "assets/icons/art/a_tide_leather.webp",
+  "art_a_eclipse_plate": "assets/icons/art/a_eclipse_plate.webp",
+  "art_a_storm_leather": "assets/icons/art/a_storm_leather.webp",
+  "art_a_coil_plate": "assets/icons/art/a_coil_plate.webp",
+  "art_a_ash_robe": "assets/icons/art/a_ash_robe.webp",
+  "art_a_forge_plate": "assets/icons/art/a_forge_plate.webp",
+  "art_a_star_mantle": "assets/icons/art/a_star_mantle.webp",
+  "art_a_crown_plate": "assets/icons/art/a_crown_plate.webp",
+  "art_a_astral_mantle": "assets/icons/art/a_astral_mantle.webp",
+  "art_h_leather_cap": "assets/icons/art/h_leather_cap.webp",
+  "art_h_iron_helm": "assets/icons/art/h_iron_helm.webp",
+  "art_h_sakura_kabuto": "assets/icons/art/h_sakura_kabuto.webp",
+  "art_h_apprentice_hood": "assets/icons/art/h_apprentice_hood.webp",
+  "art_h_moon_circlet": "assets/icons/art/h_moon_circlet.webp",
+  "art_h_ruin_helm": "assets/icons/art/h_ruin_helm.webp",
+  "art_h_sailor_cap": "assets/icons/art/h_sailor_cap.webp",
+  "art_h_storm_helm": "assets/icons/art/h_storm_helm.webp",
+  "art_h_coil_crown": "assets/icons/art/h_coil_crown.webp",
+  "art_h_ash_hood": "assets/icons/art/h_ash_hood.webp",
+  "art_h_forge_helm": "assets/icons/art/h_forge_helm.webp",
+  "art_h_demon_horns": "assets/icons/art/h_demon_horns.webp",
+  "art_h_regent_helm": "assets/icons/art/h_regent_helm.webp",
+  "art_h_star_hood": "assets/icons/art/h_star_hood.webp",
+  "art_h_seraph_helm": "assets/icons/art/h_seraph_helm.webp",
+  "art_h_astral_crown": "assets/icons/art/h_astral_crown.webp",
+  "art_h_crown_halo": "assets/icons/art/h_crown_halo.webp",
+  "art_a_ronin_vest": "assets/icons/art/a_ronin_vest.webp",
+  "art_a_petal_cloak": "assets/icons/art/a_petal_cloak.webp",
+  "art_a_moss_cloak": "assets/icons/art/a_moss_cloak.webp",
+  "art_a_tide_scale": "assets/icons/art/a_tide_scale.webp",
+  "art_a_thunder_plate": "assets/icons/art/a_thunder_plate.webp",
+  "art_a_ember_scale": "assets/icons/art/a_ember_scale.webp",
+  "art_a_hellguard": "assets/icons/art/a_hellguard.webp",
+  "art_a_comet_robe": "assets/icons/art/a_comet_robe.webp",
+  "art_silverwood": "assets/icons/art/silverwood.webp",
+  "art_water_crystal": "assets/icons/art/water_crystal.webp",
+  "art_eclipse_heart": "assets/icons/art/eclipse_heart.webp",
+  "art_spark_shell": "assets/icons/art/spark_shell.webp",
+  "art_cloud_feather": "assets/icons/art/cloud_feather.webp",
+  "art_copper_coil": "assets/icons/art/copper_coil.webp",
+  "art_storm_core": "assets/icons/art/storm_core.webp",
+  "art_ash_ore": "assets/icons/art/ash_ore.webp",
+  "art_obsidian": "assets/icons/art/obsidian.webp",
+  "art_demon_seal": "assets/icons/art/demon_seal.webp",
+  "art_furnace_heart": "assets/icons/art/furnace_heart.webp",
+  "art_star_dust": "assets/icons/art/star_dust.webp",
+  "art_mirror_shard": "assets/icons/art/mirror_shard.webp",
+  "art_dragon_scale": "assets/icons/art/dragon_scale.webp",
+  "art_crown_shard": "assets/icons/art/crown_shard.webp",
+  "art_skill_token": "assets/icons/art/skill_token.webp",
+  "art_hunter_mark": "assets/icons/art/hunter_mark.webp",
+  "art_fox_decoy": "assets/icons/art/fox_decoy.webp",
+  "art_slash_wave": "assets/icons/art/slash_wave.webp",
+  "art_shadow_step": "assets/icons/art/shadow_step.webp",
+  "art_holy_burst": "assets/icons/art/holy_burst.webp",
+  "art_pierce_arrow": "assets/icons/art/pierce_arrow.webp",
+  "art_blossom_step": "assets/icons/art/blossom_step.webp",
+  "art_lunar_cut": "assets/icons/art/lunar_cut.webp",
+  "art_storm_leap": "assets/icons/art/storm_leap.webp",
+  "art_seal_break": "assets/icons/art/seal_break.webp",
+  "art_astral_cut": "assets/icons/art/astral_cut.webp",
+  "art_light_guard": "assets/icons/art/light_guard.webp",
+  "art_sound_wave": "assets/icons/art/sound_wave.webp",
+  "art_moon_dash": "assets/icons/art/moon_dash.webp",
+  "art_stone_strike": "assets/icons/art/stone_strike.webp",
+  "art_dive": "assets/icons/art/dive.webp",
+  "art_gaze": "assets/icons/art/gaze.webp",
+  "art_curse_seal": "assets/icons/art/curse_seal.webp",
+  "art_witch_ring": "assets/icons/art/witch_ring.webp",
+  "art_venom_bite": "assets/icons/art/venom_bite.webp",
+  "art_toxic_spit": "assets/icons/art/toxic_spit.webp",
+  "art_heaven_circle": "assets/icons/art/heaven_circle.webp",
+  "art_tide_call": "assets/icons/art/tide_call.webp",
+  "art_moon_hunt": "assets/icons/art/moon_hunt.webp",
+  "art_stone_bastion": "assets/icons/art/stone_bastion.webp",
+  "art_storm_dive": "assets/icons/art/storm_dive.webp",
+  "art_gorgon_gaze": "assets/icons/art/gorgon_gaze.webp",
+  "art_witch_circle": "assets/icons/art/witch_circle.webp",
+  "art_toxic_whirl": "assets/icons/art/toxic_whirl.webp",
+  "art_hunter_seal": "assets/icons/art/hunter_seal.webp",
+  "art_fox_nine": "assets/icons/art/fox_nine.webp",
+  "art_hunter_volley": "assets/icons/art/hunter_volley.webp",
+  "art_hunter_backstab": "assets/icons/art/hunter_backstab.webp",
+  "art_hunter_pillars": "assets/icons/art/hunter_pillars.webp",
+  "art_hunter_oath": "assets/icons/art/hunter_oath.webp",
+  "art_fox_fan": "assets/icons/art/fox_fan.webp",
+  "art_fox_mist": "assets/icons/art/fox_mist.webp",
+  "art_fox_illusions": "assets/icons/art/fox_illusions.webp",
+  "art_fox_ring": "assets/icons/art/fox_ring.webp",
+  "art_angel_mend": "assets/icons/art/angel_mend.webp",
+  "art_angel_spear": "assets/icons/art/angel_spear.webp",
+  "art_angel_grace": "assets/icons/art/angel_grace.webp",
+  "art_angel_judgement": "assets/icons/art/angel_judgement.webp",
+  "art_siren_orb": "assets/icons/art/siren_orb.webp",
+  "art_siren_lullaby": "assets/icons/art/siren_lullaby.webp",
+  "art_siren_whirlpool": "assets/icons/art/siren_whirlpool.webp",
+  "art_siren_song": "assets/icons/art/siren_song.webp",
+  "art_wolf_howl": "assets/icons/art/wolf_howl.webp",
+  "art_wolf_shadow": "assets/icons/art/wolf_shadow.webp",
+  "art_wolf_bloodmoon": "assets/icons/art/wolf_bloodmoon.webp",
+  "art_wolf_eclipse": "assets/icons/art/wolf_eclipse.webp",
+  "art_golem_quake": "assets/icons/art/golem_quake.webp",
+  "art_golem_skin": "assets/icons/art/golem_skin.webp",
+  "art_golem_spikes": "assets/icons/art/golem_spikes.webp",
+  "art_golem_totem": "assets/icons/art/golem_totem.webp",
+  "art_griffin_gust": "assets/icons/art/griffin_gust.webp",
+  "art_griffin_feathers": "assets/icons/art/griffin_feathers.webp",
+  "art_griffin_hurricane": "assets/icons/art/griffin_hurricane.webp",
+  "art_griffin_lance": "assets/icons/art/griffin_lance.webp",
+  "art_medusa_snakes": "assets/icons/art/medusa_snakes.webp",
+  "art_medusa_hair": "assets/icons/art/medusa_hair.webp",
+  "art_medusa_stone": "assets/icons/art/medusa_stone.webp",
+  "art_medusa_storm": "assets/icons/art/medusa_storm.webp",
+  "art_witch_hex": "assets/icons/art/witch_hex.webp",
+  "art_witch_broom": "assets/icons/art/witch_broom.webp",
+  "art_witch_sabbath": "assets/icons/art/witch_sabbath.webp",
+  "art_witch_blight": "assets/icons/art/witch_blight.webp",
+  "art_lizard_tail": "assets/icons/art/lizard_tail.webp",
+  "art_lizard_fog": "assets/icons/art/lizard_fog.webp",
+  "art_lizard_rain": "assets/icons/art/lizard_rain.webp",
+  "art_lizard_molt": "assets/icons/art/lizard_molt.webp",
+  "art_pollen": "assets/icons/art/pollen.webp",
+  "art_thorn": "assets/icons/art/thorn.webp",
+  "art_plate": "assets/icons/art/plate.webp",
+  "art_petal": "assets/icons/art/petal.webp",
+  "art_crystal_s": "assets/icons/art/crystal_s.webp",
+  "art_moondust": "assets/icons/art/moondust.webp",
+  "art_shadowroot": "assets/icons/art/shadowroot.webp",
+  "art_moonstone": "assets/icons/art/moonstone.webp",
+  "art_glass": "assets/icons/art/glass.webp",
+  "art_seed_petfern": "assets/icons/art/seed_petfern.webp",
+  "art_seed_moonflower": "assets/icons/art/seed_moonflower.webp",
+  "art_seed_sunberry": "assets/icons/art/seed_sunberry.webp",
+  "art_seed_goldvine": "assets/icons/art/seed_goldvine.webp",
+  "art_seed_starbloom": "assets/icons/art/seed_starbloom.webp",
+  "art_seed_mystic": "assets/icons/art/seed_mystic.webp",
+  "art_pet_food": "assets/icons/art/pet_food.webp"
+ },
+ "maps": {
+  "lun1": {
+   "src": "assets/maps/lun1.png",
+   "w": 1024,
+   "h": 1536
+  },
+  "lun2": {
+   "src": "assets/maps/lun2.png",
+   "w": 1024,
+   "h": 1536
+  },
+  "lun3": {
+   "src": "assets/maps/lun3.png",
+   "w": 1024,
+   "h": 1536
+  },
+  "lun4": {
+   "src": "assets/maps/lun4.png",
+   "w": 1024,
+   "h": 1536
+  },
+  "lun5": {
+   "src": "assets/maps/lun5.png",
+   "w": 1024,
+   "h": 1536
+  },
+  "sak1": {
+   "src": "assets/maps/sak1.png",
+   "w": 1024,
+   "h": 1536
+  },
+  "sak2": {
+   "src": "assets/maps/sak2.png",
+   "w": 1024,
+   "h": 1536
+  },
+  "sak3": {
+   "src": "assets/maps/sak3.png",
+   "w": 1024,
+   "h": 1536
+  },
+  "sak4": {
+   "src": "assets/maps/sak4.png",
+   "w": 1024,
+   "h": 1536
+  },
+  "sak5": {
+   "src": "assets/maps/sak5.png",
+   "w": 1024,
+   "h": 1536
+  },
+  "hub": {
+   "src": "assets/maps/hub.png",
+   "w": 1535,
+   "h": 1024
+  },
+  "sakura": {
+   "src": "assets/maps/sakura.png",
+   "w": 1536,
+   "h": 1024
+  },
+  "moon": {
+   "src": "assets/maps/moon.png",
+   "w": 1536,
+   "h": 1024
+  },
+  "town": {
+   "src": "assets/maps/town.png",
+   "w": 1536,
+   "h": 1024
+  },
+  "roots": {
+   "src": "assets/maps/roots.png",
+   "w": 1536,
+   "h": 1024
+  },
+  "ruins": {
+   "src": "assets/maps/ruins.png",
+   "w": 1536,
+   "h": 1024
+  },
+  "labyrinth": {
+   "src": "assets/maps/labyrinth.png",
+   "w": 1536,
+   "h": 1024
+  }
+ }
+}

@@ -1,0 +1,38 @@
+/* Сайт пополнения zCoin: рассвет заставки игры, деревянные таблички. Без внешних шрифтов и картинок. */
+:root { --ink: #1d1638; --night: #241f52; --wood: #f6e3c2; --wood2: #e6c795; --edge: #7a4a24; --gold: #ffcf4a; --sky: #58c4ff; --ok: #2f7d4a; --bad: #a5302f; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; color: var(--ink); font: 17px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(#241f52 0 18%, #513a86 38%, #b7567f 62%, #f08a5d 82%, #ffd27a) fixed; }
+.top { display: flex; justify-content: space-between; align-items: center; max-width: 640px; margin: 0 auto; padding: 18px 16px 0; }
+.brand { font: 800 26px/1 ui-monospace, Consolas, monospace; letter-spacing: 3px; text-shadow: 0 3px 0 #0006; }
+.sky { color: #fff3cf; } .arc { color: var(--sky); margin-left: 8px; }
+.langs button { background: #0004; color: #fff; border: 0; padding: 8px 11px; font: 700 14px system-ui; cursor: pointer; min-height: 40px; }
+.langs button.on { background: var(--gold); color: var(--ink); }
+main { max-width: 640px; margin: 0 auto; padding: 10px 16px 24px; }
+h1 { color: #fff; font-size: clamp(26px, 6vw, 36px); line-height: 1.15; margin: 18px 0 6px; text-wrap: balance; }
+.lead { color: #f2e6ff; margin: 0 0 18px; }
+.card { background: var(--wood); border: 3px solid var(--edge); box-shadow: 0 5px 0 #3b2110, inset 0 -4px 0 var(--wood2); padding: 18px; margin: 0 0 16px; }
+h2 { font-size: 20px; line-height: 1.25; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+.num { background: var(--edge); color: #fff; width: 30px; height: 30px; display: grid; place-items: center; font-size: 17px; flex: none; }
+.hint { margin: 0 0 12px; color: #4d3b2c; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+label { display: block; margin-bottom: 12px; font-weight: 600; }
+input { display: block; width: 100%; margin-top: 4px; padding: 11px 12px; font: 600 19px ui-monospace, Consolas, monospace; color: var(--ink); background: #fffaf0; border: 2px solid var(--edge); border-radius: 0; min-height: 48px; }
+input:focus-visible, button:focus-visible { outline: 3px solid #1667d9; outline-offset: 2px; }
+.go { width: 100%; min-height: 52px; border: 0; background: var(--gold); color: var(--ink); font: 800 19px system-ui; box-shadow: 0 4px 0 #a8741a; cursor: pointer; }
+.go:active { transform: translateY(3px); box-shadow: 0 1px 0 #a8741a; }
+.go:disabled { opacity: .55; cursor: default; }
+.who { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.who small { display: block; color: #4d3b2c; } .who b { font: 700 20px ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.link { margin-left: auto; background: none; border: 0; color: #14509f; text-decoration: underline; font: 600 16px system-ui; cursor: pointer; min-height: 44px; }
+.sum { margin: 0 0 8px; font-weight: 800; font-size: 20px; } .sum small { display: block; font-weight: 400; font-size: 15px; color: #4d3b2c; }
+.warn { margin: 0 0 12px; font-size: 15px; color: #4d3b2c; }
+.msg { margin: 0 0 16px; padding: 12px 14px; font-weight: 600; background: #fff; border-left: 6px solid #777; } .msg:empty { display: none; }
+.msg.ok { border-color: var(--ok); color: #1d5a33; } .msg.bad { border-color: var(--bad); color: var(--bad); }
+#hist ul { list-style: none; margin: 0; padding: 0; }
+#hist li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--wood2); font-variant-numeric: tabular-nums; }
+footer { max-width: 608px; margin: 0 auto 28px; padding: 10px 14px; font-size: 14px; color: #fff; background: #1d1638d9; }
+@media (max-width: 640px) { footer { margin: 0 16px 28px; } }
+@media (max-width: 480px) { .row { grid-template-columns: 1fr; gap: 0; } }
+@media (prefers-reduced-motion: reduce) { .go:active { transform: none; } }

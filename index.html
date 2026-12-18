@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sky Arc 2D</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<!-- как приложение: на главном экране — во весь экран и в горизонтали -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#241f52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sky Arc">
+<link rel="apple-touch-icon" href="assets/icons/app-192.png">
+<link rel="icon" type="image/png" href="assets/icons/app-192.png">
+<link rel="stylesheet" href="css/fonts.css?v=1794999209">
+<link rel="stylesheet" href="css/style.css?v=1794999209">
+<link rel="stylesheet" href="css/theme.css?v=1794999209">
+<link rel="stylesheet" href="css/uicons.css?v=1794999209">
+<link rel="stylesheet" href="css/ux.css?v=1794999209">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <!-- слева сверху: медальон героя (портрет, кольцо опыта, уровень), пластины брони, полоса здоровья, кристаллы энергии -->
+  <div class="hud-tl">
+    <div class="vitals">
+      <div class="medal" id="xpRing" title="Уровень героя; кольцо — опыт до следующего уровня"><div class="pframe"><img id="portrait" alt=""></div><b class="lvbadge" id="lvl">1</b></div>
+      <span class="hname" id="heroName">Герой</span>
+      <div class="vcol">
+        <div class="vit-ar" title="Броня: поглощает урон и восстанавливается вне ударов"><div class="plates"><i class="vgh" id="arGhost"></i><div id="arFill"></div></div><span id="arText"></span></div>
+        <div class="vit-hp" title="Здоровье"><div class="hpbar"><i class="vgh" id="hpGhost"></i><div id="hpFill"></div><span id="hpText"></span></div></div>
+        <div class="vit-en" title="Энергия: один кристалл — один скачок; тратится и на навыки"><span class="pips" id="enPips"><i></i><i></i><i></i><i></i></span><span id="stText"></span></div>
+      </div>
+    </div>
+    <div id="partyFrames"></div>
+  </div>
+  <div class="hud-tc">
+    <div class="lt" id="lvlTitle"></div>
+    <div class="ls" id="lvlSub"></div>
+    <div id="bossBar" class="hidden">
+      <div class="bn" id="bossName"></div>
+      <div class="bbar"><div id="bossFill"></div></div>
+      <div class="be" id="bossEl"></div>
+    </div>
+  </div>
+  <!-- справа сверху: монеты, пауза, мини-карта комнат -->
+  <div class="hud-tr">
+    <div class="trrow">
+      <div class="coinpill"><span class="coinico"></span><b id="coins">0</b></div>
+      <div class="zpill"><span class="zcoin">zC <span id="zcoins">0</span></span><button id="btnBuyZ" class="addz" title="Купить zCoin">+</button></div>
+      <span class="shard" id="shardBox">◆ <span id="shards">0</span></span>
+      <button id="btnMenu" class="pausebtn" title="Пауза (Esc)"><i></i><i></i></button>
+    </div>
+    <div class="mapbox"><canvas id="minimap" width="220" height="150"></canvas><div class="lvtag" id="progressBox"><span id="progress"></span></div><div class="wxtag hidden" id="wxTag"></div></div>
+    <div class="menucol">
+      <button id="btnHeroes" class="mbtn hubonly" title="Герои и навыки (H)"><span class="uic uic-heroes"></span><i>H</i></button>
+      <button id="btnPets" class="mbtn hubonly" title="Питомцы (P)"><span class="uic uic-pets"></span><i>P</i></button>
+      <button id="btnQuests" class="mbtn hubonly" title="Журнал заданий (L)"><span class="uic uic-quests"></span><i>L</i></button>
+      <button id="btnEl" class="mbtn" title="Стихии и бестиарий (K)"><span class="uic uic-elements"></span><i>K</i></button>
+    </div>
+  </div>
+  <div id="pickups"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="chargeBar" class="hidden"><div></div></div>
+
+  <!-- справа снизу: атака, навык, ульта, оружие, кувырок, зелье -->
+  <div id="actions">
+    <button id="btnAttack" class="act atk" title="Атака (ЛКМ / J), удержание — заряд. Рядом с NPC, станцией или оружием — действие"><span class="xhair"></span><span class="use" id="useIcon"></span><div class="holdring"></div><em class="cap" data-t>Атака</em></button>
+    <button id="btnSkill" class="act skill combat"><span id="skillIcon">✦</span><i>Q</i><div class="cdm"></div><u class="cdt" id="skillSec"></u><em class="cap" data-t>Навык</em></button>
+    <button id="btnUlt" class="act ult combat"><span id="ultIcon">✪</span><i>R</i><div class="cdm"></div><u class="cdt" id="ultSec"></u><div class="ultbar"><div id="ultFill"></div></div><em class="cap" data-t>Ульта</em></button>
+    <button id="btnSwap" class="act weapon combat" title="Сменить оружие (X)"><span id="weaponIcon"></span><span id="swapIcon" class="nextw">⇄</span><i>X</i><div class="cdm"></div><em class="cap" data-t>Смена</em></button>
+    <button id="btnDodge" class="act dodge" title="Скачок (Пробел)"><span>»</span><i>␣</i><div class="cdm"></div><em class="cap" data-t>Скачок</em></button>
+    <button id="btnPotion" class="act pot combat"><span class="uic uic-potion"></span><b class="cnt">0</b><i>F</i><div class="cdm"></div><em class="cap" data-t>Зелье</em></button>
+  </div>
+</div>
+
+<div id="joy"><div id="knob"></div></div>
+<div id="joyHint" aria-hidden="true"><i></i></div>
+<!-- телефон в вертикали: игра на паузе, просьба повернуть -->
+<div id="rotate" aria-live="polite"><div class="rphone"></div><b data-t>Поверните телефон</b><span data-t>Sky Arc играется в горизонтальной ориентации</span></div>
+<div id="toasts"></div>
+<div id="banner" class="banner"></div>
+<div id="panel" class="hidden"><div id="panelBox" class="panelBox"></div></div>
+<div id="loading"><div class="logo sklogo"><b>S</b>ky <b class="r">A</b>rc</div><div class="lbar"><div id="loadFill"></div></div><div class="ltip" data-t>Загрузка…</div></div>
+
+<script src="data/bundle.js?v=1794999209"></script>
+<script src="src/core/util.js?v=1794999209"></script>
+<script src="src/core/data.js?v=1794999209"></script>
+<script src="src/core/nav.js?v=1794999209"></script>
+<script src="src/core/procgen.js?v=1794999209"></script>
+<script src="src/core/combat.js?v=1794999209"></script>
+<script src="src/core/profile.js?v=1794999209"></script>
+<script src="src/core/modes.js?v=1794999209"></script>
+<script src="src/core/guards.js?v=1794999209"></script>
+<script src="src/core/pets.js?v=1794999209"></script>
+<script src="src/core/quests.js?v=1794999209"></script>
+<script src="src/core/stations.js?v=1794999209"></script>
+<script src="src/core/env.js?v=1794999209"></script>
+<script src="src/core/world.js?v=1794999209"></script>
+<script src="src/core/ai.js?v=1794999209"></script>
+<script src="src/core/arena.js?v=1794999209"></script>
+<script src="src/core/bosses.js?v=1794999209"></script>
+<script src="src/core/dungeon.js?v=1794999209"></script>
+<script src="src/core/companion.js?v=1794999209"></script>
+<script src="src/core/game.js?v=1794999209"></script>
+<script src="src/core/guide.js?v=1794999209"></script>
+<script src="src/core/tour.js?v=1794999209"></script>
+<script src="src/core/coop.js?v=1794999209"></script>
+<script src="src/platform/input.js?v=1794999209"></script>
+<script src="src/platform/mobile.js?v=1794999209"></script>
+<script src="src/platform/payments.js?v=1794999209"></script>
+<script src="src/platform/net.js?v=1794999209"></script>
+<script src="src/platform/cloud.js?v=1794999209"></script>
+<script src="src/platform/wallet.js?v=1794999209"></script>
+<script src="src/platform/auth.js?v=1794999209"></script>
+<script src="src/platform/telemetry.js?v=1794999209"></script>
+<script src="src/platform/audio.js?v=1794999209"></script>
+<script src="src/render/assets.js?v=1794999209"></script>
+<script src="src/render/tiles.js?v=1794999209"></script>
+<script src="src/render/anim.js?v=1794999209"></script>
+<script src="src/render/weaponfx.js?v=1794999209"></script>
+<script src="src/render/renderer.js?v=1794999209"></script>
+<script src="src/render/extras.js?v=1794999209"></script>
+<script src="src/ui/icons.js?v=1794999209"></script>
+<script src="src/ui/layout.js?v=1794999209"></script>
+<script src="src/ui/ui.js?v=1794999209"></script>
+<script src="src/ui/screens.js?v=1794999209"></script>
+<script src="src/ui/shops.js?v=1794999209"></script>
+<script src="src/ui/guide.js?v=1794999209"></script>
+<script src="src/main.js?v=1794999209"></script>
+</body>
+</html>

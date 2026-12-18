@@ -1,0 +1,5 @@
+data
+*.md
+Dockerfile
+.dockerignore
+deploy

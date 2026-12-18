@@ -1,0 +1,313 @@
+{
+  "_note": "Правила из единого документа: ульта, ступени, архетипы оружия, режимы кристалла, питомцы, задания, скины. Все числа предварительные.",
+  "build": { "release": true },
+  "zcoinPacks": [
+    { "sku": "zcoin_100", "zc": 100, "bonus": 0, "price": "$0.99" },
+    { "sku": "zcoin_550", "zc": 500, "bonus": 50, "price": "$4.99" },
+    { "sku": "zcoin_1200", "zc": 1000, "bonus": 200, "price": "$9.99" },
+    { "sku": "zcoin_2600", "zc": 2000, "bonus": 600, "price": "$19.99" },
+    { "sku": "zcoin_7000", "zc": 5000, "bonus": 2000, "price": "$49.99" }
+  ],
+  "ult": { "cd": 8, "hitCut": 0.12, "gate": 0.2, "passive": 5, "passiveIdle": 2, "hit": 1.5, "hitBoss": 2, "hurt": 4 },
+  "pace": { "_note": "Темп игры: множители скорости героя, кувырка, врагов, боссов, вражеских снарядов и перезарядки атак врагов.", "hero": 1.3, "dodge": 1.25, "enemy": 1.45, "dash": 1.15, "boss": 1.3, "enemyProj": 1.2, "enemyCd": 0.8 },
+  "difficulty": { "_note": "Общая сложность сюжета: враги крепче и больнее, в волне на одного врага больше.", "hp": 1.25, "dmg": 1.2, "extraPerWave": 1, "bossHp": 1.2 },
+  "swapTime": 1,
+  "chargeTime": 0.7,
+  "tiers": { "max": 5, "hp": 0.35, "dmg": 0.14, "reward": 0.25 },
+  "hardened": { "hp": 2.2, "dmg": 1.6, "reward": 1.5, "affixes": 2 },
+  "repeatBossDrop": { "rare": 0.03, "epic": 0.003 },
+  "materials": {
+    "pet_food": { "name": "Корм для питомца", "floor": 0, "color": "#ffcf7a", "icon": null }
+  },
+  "weaponSkills": {
+    "w_beam": { "name": "Луч", "type": "special", "kind": "beam", "mult": 0.5, "range": 300, "dur": 1.6, "cd": 12, "stamina": 25, "req": ["staff"], "arch": "b", "desc": "Луч бьёт всех на линии 1.6 с. Даёт посох лучевого типа." },
+    "w_turret": { "name": "Турель", "type": "special", "kind": "turret", "mult": 0.55, "range": 230, "dur": 6, "cd": 14, "stamina": 25, "req": ["staff"], "arch": "c", "desc": "Ставит турель на 6 с, она стреляет в ближайшего врага. Даёт посох турельного типа." },
+    "w_whirl": { "name": "Вихрь", "type": "special", "kind": "whirl", "mult": 0.6, "radius": 74, "dur": 2, "cd": 11, "stamina": 30, "req": ["hammer"], "arch": "b", "desc": "Вращение 2 с: урон всем вокруг. Даёт молот вихревого типа." }
+  },
+  "archetypes": {
+    "sword": {
+      "a": { "name": "Серийный", "mode": "series", "props": { "stun3": 0.6 }, "desc": "Серия ударов, третий оглушает" },
+      "b": { "name": "Волновой", "mode": "charge", "charged": "wave", "props": {}, "desc": "Удержание: разрез-волна" },
+      "c": { "name": "Стремительный", "mode": "series", "speed": 0.8, "props": { "lifesteal": 0.03 }, "desc": "Быстрый, лечит при ударе" }
+    },
+    "dagger": {
+      "a": { "name": "Неуловимые", "mode": "series", "props": { "elude": 0.15 }, "desc": "Быстрые, краткая неуловимость при ударе" },
+      "b": { "name": "Метательные", "mode": "fan3", "thrown": true, "props": { "bleed": 1 }, "desc": "Бросок 3 кинжалов веером, кровотечение" },
+      "c": { "name": "Пронзающие", "mode": "lunge", "props": { "mark": 4 }, "desc": "Выпад сквозь врагов, метка" }
+    },
+    "mace": {
+      "a": { "name": "Оглушающая", "mode": "series", "props": { "stun3": 0.6 }, "desc": "Каждый третий удар оглушает" },
+      "b": { "name": "Сотрясающая", "mode": "charge", "charged": "ground", "props": {}, "desc": "Удержание: удар по земле" },
+      "c": { "name": "Щитовая", "mode": "series", "props": { "ward": 0.7 }, "desc": "Короткий щит при ударе" }
+    },
+    "spear": {
+      "a": { "name": "Пронзающее", "mode": "lunge", "props": {}, "desc": "Выпад сквозь цель" },
+      "b": { "name": "Метательное", "mode": "charge", "charged": "throw", "props": {}, "desc": "Удержание: бросок, пробивает трёх" },
+      "c": { "name": "Колющее", "mode": "series", "speed": 0.75, "props": { "knock": 14 }, "desc": "Быстрые уколы, отбрасывание" }
+    },
+    "hammer": {
+      "a": { "name": "Дробящий", "mode": "charge", "charged": "slam", "props": {}, "desc": "Удержание: удар ×3 с оглушением" },
+      "b": { "name": "Вихревой", "mode": "series", "skill": "w_whirl", "props": {}, "desc": "Открывает навык «Вихрь»" },
+      "c": { "name": "Взрывной", "mode": "series", "props": { "explode": 0.6 }, "desc": "Последний удар серии взрывается" }
+    },
+    "bow": {
+      "a": { "name": "Тяжёлый", "mode": "charge", "charged": "pierce", "props": {}, "desc": "Удержание: пробивающий выстрел" },
+      "b": { "name": "Веерный", "mode": "fan3", "props": {}, "desc": "Три стрелы веером" },
+      "c": { "name": "Очередь", "mode": "burst3", "props": { "poison": 1 }, "desc": "Очередь из 3 стрел с ядом" }
+    },
+    "staff": {
+      "a": { "name": "Сферный", "mode": "charge", "charged": "orb", "props": {}, "desc": "Удержание: взрывная сфера" },
+      "b": { "name": "Лучевой", "mode": "series", "skill": "w_beam", "props": {}, "desc": "Открывает навык «Луч»" },
+      "c": { "name": "Турельный", "mode": "series", "skill": "w_turret", "props": {}, "desc": "Открывает навык «Турель»" }
+    },
+    "wand": {
+      "a": { "name": "Веерный", "mode": "fan3", "props": {}, "desc": "Три пули веером" },
+      "b": { "name": "Рикошетный", "mode": "series", "props": { "ricochet": 1, "chain": 2 }, "desc": "Рикошет и цепь молний" },
+      "c": { "name": "Наводящийся", "mode": "series", "props": { "homing": 1, "lifesteal": 0.03 }, "desc": "Самонаведение, лечит при ударе" }
+    },
+    "axe": {
+      "a": { "name": "Рубящая", "mode": "series", "props": { "bleed": 1 }, "desc": "Тяжёлые удары, кровотечение" },
+      "b": { "name": "Палаческая", "mode": "charge", "charged": "slam", "props": {}, "desc": "Удержание: рубящий удар ×3 с оглушением" },
+      "c": { "name": "Отбрасывающая", "mode": "series", "speed": 0.85, "props": { "knock": 18 }, "desc": "Быстрее, отбрасывает врагов" }
+    },
+    "scythe": {
+      "a": { "name": "Жатва", "mode": "series", "props": { "lifesteal": 0.04 }, "desc": "Широкий взмах, лечит при ударе" },
+      "b": { "name": "Серп луны", "mode": "charge", "charged": "wave", "props": {}, "desc": "Удержание: летящий полумесяц сквозь врагов" },
+      "c": { "name": "Проклятая", "mode": "series", "props": { "mark": 4 }, "desc": "Метит врагов: по ним больше урона" }
+    },
+    "katana": {
+      "a": { "name": "Иайдо", "mode": "series", "props": { "stun3": 0.4 }, "desc": "Молниеносная серия, третий удар оглушает" },
+      "b": { "name": "Рассекающая", "mode": "lunge", "props": { "elude": 0.15 }, "desc": "Выпад-рывок сквозь врагов, краткая неуязвимость" },
+      "c": { "name": "Волновая", "mode": "charge", "charged": "wave", "props": {}, "desc": "Удержание: разрез-волна" }
+    },
+    "fists": {
+      "a": { "name": "Град ударов", "mode": "series", "props": { "stun3": 0.5 }, "desc": "Очень быстрые удары, третий оглушает" },
+      "b": { "name": "Вампирские", "mode": "series", "speed": 0.85, "props": { "lifesteal": 0.03 }, "desc": "Ещё быстрее, лечат при ударе" },
+      "c": { "name": "Сотрясающие", "mode": "charge", "charged": "ground", "props": {}, "desc": "Удержание: удар по земле" }
+    },
+    "whip": {
+      "a": { "name": "Меткий", "mode": "series", "props": { "mark": 4 }, "desc": "Дальний хлёст, метит врагов" },
+      "b": { "name": "Сбивающий", "mode": "series", "speed": 0.85, "props": { "knock": 12 }, "desc": "Быстрый, отбрасывает" },
+      "c": { "name": "Пронзающий", "mode": "lunge", "props": {}, "desc": "Хлёст по линии сквозь всех врагов" }
+    },
+    "crossbow": {
+      "a": { "name": "Бронебойный", "mode": "charge", "charged": "pierce", "props": {}, "desc": "Удержание: болт насквозь" },
+      "b": { "name": "Скорострельный", "mode": "burst3", "props": {}, "desc": "Очередь из 3 болтов" },
+      "c": { "name": "Картечный", "mode": "fan3", "props": { "bleed": 1 }, "desc": "Три болта веером, кровотечение" }
+    },
+    "chakram": {
+      "a": { "name": "Возвратный", "mode": "series", "props": {}, "desc": "Летит и возвращается, режет всех на пути" },
+      "b": { "name": "Тройной", "mode": "fan3", "props": {}, "desc": "Три чакрама веером" },
+      "c": { "name": "Рикошетный", "mode": "series", "props": { "ricochet": 1 }, "desc": "Отскакивает к следующему врагу" }
+    },
+    "tome": {
+      "a": { "name": "Стая искр", "mode": "series", "props": { "homing": 1 }, "desc": "Самонаводящиеся заряды" },
+      "b": { "name": "Сфера знаний", "mode": "charge", "charged": "orb", "props": {}, "desc": "Удержание: взрывная сфера" },
+      "c": { "name": "Цепной", "mode": "burst3", "props": { "homing": 1, "chain": 1 }, "desc": "Очередь наводящихся зарядов, цепь молний" }
+    }
+  },
+  "extras": [
+    { "k": "atkPct", "name": "Сила", "min": 3, "max": 10, "unit": "% ATK" },
+    { "k": "crit", "name": "Точность", "min": 2, "max": 8, "unit": "% крита" },
+    { "k": "haste", "name": "Темп", "min": 3, "max": 8, "unit": "% скорости атаки" },
+    { "k": "leech", "name": "Жажда", "min": 1, "max": 3, "unit": "% вампиризма" }
+  ],
+  "extrasByRarity": { "common": 0, "uncommon": 1, "rare": 2, "epic": 3 },
+  "affixes": {
+    "fire": { "name": "Огненный", "icon": "🔥", "color": "#ff7a3c" },
+    "armor": { "name": "Бронированный", "icon": "🛡", "color": "#9fb4c7" },
+    "vamp": { "name": "Вампир", "icon": "🩸", "color": "#d6365a" },
+    "fast": { "name": "Быстрый", "icon": "💨", "color": "#7fe0ff" },
+    "summon": { "name": "Призыватель", "icon": "🌀", "color": "#b48cff" },
+    "blast": { "name": "Взрывной", "icon": "💥", "color": "#ffb13b" },
+    "mirror": { "name": "Зеркальный", "icon": "🪞", "color": "#cfe9ff" },
+    "shield": { "name": "Стихийный щит", "icon": "🔰", "color": "#6fd3ff" }
+  },
+  "weather": {
+    "clear": { "name": "Ясно", "desc": "Обычная погода", "el": null, "fx": null, "icon": "☀" },
+    "rain": { "name": "Дождь", "desc": "Враги мокрые: молния сильнее", "el": "lightning", "fx": "rain", "icon": "🌧" },
+    "petals": { "name": "Лепестковый ветер", "desc": "Ветер сносит снаряды, фейская стихия сильнее", "el": "fey", "fx": "petalstorm", "icon": "🌸", "wind": 70 },
+    "heat": { "name": "Зной", "desc": "Огонь сильнее, выносливость растёт медленнее", "el": "fire", "fx": "heat", "icon": "🔥", "stamina": 0.8 },
+    "ashstorm": { "name": "Пепельная буря", "desc": "Все медленнее на 15%, обзор хуже, огонь сильнее", "el": "fire", "fx": "ash", "icon": "🌋", "speed": 0.85, "enemySpeed": 0.85, "vision": 260 },
+    "fog": { "name": "Туман", "desc": "Хуже обзор: дальние враги не видны", "el": null, "fx": "fog", "icon": "🌫", "vision": 210 },
+    "moon": { "name": "Лунная ночь", "desc": "Тьма сильнее, враги быстрее на 10%", "el": "dark", "fx": "stars", "icon": "🌙", "enemySpeed": 1.1 },
+    "storm": { "name": "Гроза", "desc": "Молнии бьют в случайные места — и по врагам тоже", "el": "lightning", "fx": "rain", "icon": "⛈" },
+    "wind": { "name": "Шквальный ветер", "desc": "По ветру быстрее, против ветра медленнее; снаряды сносит", "el": null, "fx": "wind", "icon": "💨", "wind": 110 },
+    "stars": { "name": "Звездопад", "desc": "С неба падают звёзды", "el": "light", "fx": "stars", "icon": "🌠" },
+    "eclipse": { "name": "Затмение", "desc": "Ульта копится в полтора раза быстрее, но враги бьют на 10% больнее", "el": "dark", "fx": "eclipse", "icon": "🌑", "ult": 1.5, "enemyDmg": 1.1 }
+  },
+  "weatherByFloor": { "1": ["clear", "petals", "rain"], "2": ["moon", "fog", "rain"], "3": ["rain", "storm", "wind"], "4": ["heat", "ashstorm", "clear"], "5": ["stars", "eclipse", "wind"] },
+  "weatherChange": [60, 90],
+  "blessings": [
+    { "id": "might", "name": "Мощь", "desc": "+12% к урону", "k": "dmg", "v": 0.12, "cap": 0.6, "icon": "⚔" },
+    { "id": "swift", "name": "Лёгкость", "desc": "+8% к скорости", "k": "speed", "v": 0.08, "cap": 0.3, "icon": "💨" },
+    { "id": "leech", "name": "Жажда", "desc": "3% урона лечит героя", "k": "leech", "v": 0.03, "cap": 0.1, "icon": "🩸" },
+    { "id": "multi", "name": "Россыпь", "desc": "+1 снаряд у дальних атак", "k": "proj", "v": 1, "cap": 2, "icon": "✦" },
+    { "id": "focus", "name": "Сосредоточение", "desc": "−10% перезарядки навыка", "k": "cdr", "v": 0.1, "cap": 0.3, "icon": "⏳" },
+    { "id": "guard", "name": "Стойкость", "desc": "−8% входящего урона", "k": "guard", "v": 0.08, "cap": 0.3, "icon": "🛡" },
+    { "id": "keen", "name": "Острый глаз", "desc": "+6% шанса крита", "k": "crit", "v": 0.06, "cap": 0.2, "icon": "🎯" },
+    { "id": "vigor", "name": "Живая сила", "desc": "Лечит 30% здоровья", "k": "heal", "v": 0.3, "cap": 9, "icon": "❤" }
+  ],
+  "abyss": {
+    "hp": 0.08, "dmg": 0.04, "perWaveEvery": 4, "maxSame": 3, "blockSize": 10, "eliteEvery": 5, "bossEvery": 10,
+    "shop": [
+      { "id": "pet_food", "n": 3, "price": 6 },
+      { "id": "skill_token", "n": 1, "price": 15 },
+      { "id": "potion_l", "n": 2, "price": 8 },
+      { "mat": true, "n": 4, "price": 10 }
+    ]
+  },
+  "pets": {
+    "grove": { "name": "Рощик", "file": "grove", "role": "Сбор", "ability": "collect", "cd": 1, "radius": 250, "desc": "Притягивает к герою добычу в радиусе 250.", "source": "quest", "quest": "q_grove" },
+    "moonfox": { "name": "Лунный лис", "file": "moonfox", "role": "Отвлечение", "ability": "taunt", "cd": 14, "dur": 3, "desc": "Показывает тайники и отвлекает обычного врага на 3 с.", "source": "quest", "quest": "q_moon" },
+    "spark": { "name": "Искорка", "file": "spark", "role": "Атака", "ability": "bolt", "cd": 2.5, "pct": 0.3, "el": "lightning", "desc": "Бьёт цель героя молнией: 30% урона оружия.", "source": "shop", "price": 900, "currency": "coins" },
+    "droplet": { "name": "Капелька", "file": "droplet", "role": "Вода и лечение", "ability": "wetheal", "cd": 11, "heal": 0.06, "desc": "Делает цель мокрой и лечит героя на 6%.", "source": "shop", "price": 900, "currency": "coins" },
+    "ember": { "name": "Угольный щенок", "file": "ember", "role": "Атака", "ability": "bite", "cd": 2.2, "pct": 0.35, "el": "fire", "desc": "Укус с горением: 35% урона оружия.", "source": "shop", "price": 1000, "currency": "coins" },
+    "owl": { "name": "Совёнок-хранитель", "file": "owl", "role": "Защита", "ability": "shield", "cd": 19, "shield": 0.1, "dur": 4, "desc": "Щит на 10% здоровья на 4 с.", "source": "shop", "price": 1200, "currency": "coins" },
+    "moth": { "name": "Звёздный мотылёк", "file": "moth", "role": "Лечение", "ability": "cleanse", "cd": 11, "heal": 0.07, "desc": "Лечит на 7% и снимает один эффект.", "source": "shop", "price": 400, "currency": "zcoin" },
+    "dragon": { "name": "Мини-дракончик", "file": "dragon", "role": "Атака по области", "ability": "breath", "cd": 3, "pct": 0.45, "radius": 64, "el": "fire", "desc": "Огонь по области: 45% урона оружия.", "source": "shop", "price": 550, "currency": "zcoin", "bossDrop": true }
+  },
+  "petLevel": { "max": 5, "power": 0.15, "cd": 0.05, "feed": 3, "coins": 150 },
+  "quests": {
+    "crates": { "name": "Ящики для торговца", "daily": true, "desc": "Перенесите 3 ящика со склада к торговцу. С грузом герой идёт медленнее.", "reward": { "coins": 60, "feed": 1 } },
+    "garden": { "name": "Полить сад", "daily": true, "desc": "Наберите воды у колодца и полейте 3 грядки (удерживайте кнопку).", "reward": { "coins": 50, "potion": 1 } },
+    "cook": { "name": "Обед для кузнеца", "daily": true, "desc": "Приготовьте еду: нажимайте вовремя, когда метка в зелёной зоне.", "reward": { "coins": 50, "feed": 2 } },
+    "letters": { "name": "Разнести письма", "daily": true, "desc": "Отнесите письма трём жителям хаба.", "reward": { "coins": 70, "mat": 1 } },
+    "catch": { "name": "Беглые зверьки", "daily": true, "desc": "Поймайте 4 убежавших зверьков на площади.", "reward": { "coins": 60, "feed": 1 } },
+    "lamps": { "name": "Фонари", "daily": true, "desc": "Зажгите 4 фонаря за 40 секунд.", "reward": { "coins": 70, "token": 1 } },
+    "lesson": { "name": "Урок стихий", "daily": true, "desc": "Ответьте, какая стихия сильнее.", "reward": { "coins": 80, "potion": 1 } },
+    "q_grove": { "name": "Маленький спутник", "daily": false, "desc": "Принесите 3 корма с первого этажа — так вы подружитесь с Рощиком.", "reward": { "pet": "grove" } },
+    "q_moon": { "name": "Лунный спутник", "daily": false, "desc": "Найдите раненого зверька на этаже 2 и помогите ему, затем вернитесь сюда.", "reward": { "pet": "moonfox" } }
+  },
+  "skins": {
+    "dawn": { "name": "Рассветный", "filter": "hue-rotate(-28deg) saturate(1.2)", "price": 500, "currency": "coins" },
+    "sea": { "name": "Морской", "filter": "hue-rotate(140deg)", "price": 500, "currency": "coins" },
+    "ash": { "name": "Пепельный", "filter": "saturate(0.35) brightness(1.08)", "price": 700, "currency": "coins" },
+    "aurora": { "name": "Полярное сияние", "filter": "hue-rotate(250deg) saturate(1.4)", "price": 300, "currency": "zcoin" },
+    "gold": { "name": "Золотой", "filter": "sepia(0.75) saturate(2.4) brightness(1.08)", "price": 500, "currency": "zcoin" },
+    "cat_pilot": { "name": "Небесный пилот", "hero": "hunter", "sprite": "hero_cat_pilot", "price": 400, "currency": "zcoin" },
+    "cat_samurai": { "name": "Самурай сакуры", "hero": "hunter", "sprite": "hero_cat_samurai", "price": 400, "currency": "zcoin" },
+    "lizard_pirate": { "name": "Ящер-пират", "hero": "lizard", "sprite": "hero_lizard_pirate", "price": 400, "currency": "zcoin" },
+    "witch_autumn": { "name": "Осенняя ведьма", "hero": "witch", "sprite": "hero_witch_autumn", "price": 400, "currency": "zcoin" },
+    "medusa_desert": { "name": "Царица пустыни", "hero": "medusa", "sprite": "hero_medusa_desert", "price": 400, "currency": "zcoin" },
+    "griffin_admiral": { "name": "Небесный адмирал", "hero": "griffin", "sprite": "hero_griffin_admiral", "price": 400, "currency": "zcoin" },
+    "golem_amethyst": { "name": "Аметистовый страж", "hero": "golem", "sprite": "hero_golem_amethyst", "price": 400, "currency": "zcoin" },
+    "werewolf_ronin": { "name": "Волк-ронин", "hero": "werewolf", "sprite": "hero_werewolf_ronin", "price": 400, "currency": "zcoin" },
+    "siren_pearl": { "name": "Жемчужная сирена", "hero": "siren", "sprite": "hero_siren_pearl", "price": 400, "currency": "zcoin" },
+    "angel_night": { "name": "Ночной ангел", "hero": "angel", "sprite": "hero_angel_night", "price": 400, "currency": "zcoin" },
+    "fox_snow": { "name": "Снежная лиса", "hero": "fox", "sprite": "hero_fox_snow", "price": 400, "currency": "zcoin" },
+    "fest_autumn": {"name": "Тыквенный", "filter": "hue-rotate(-40deg) saturate(1.5) brightness(1.05)", "price": 150, "currency": "fest", "season": "autumn"},
+    "fest_winter": {"name": "Морозный", "filter": "hue-rotate(170deg) saturate(0.8) brightness(1.15)", "price": 150, "currency": "fest", "season": "winter"},
+    "fest_spring": {"name": "Сакуровый", "filter": "hue-rotate(290deg) saturate(1.3) brightness(1.08)", "price": 150, "currency": "fest", "season": "spring"},
+    "fest_summer": {"name": "Солнечный", "filter": "sepia(0.5) saturate(2) hue-rotate(-10deg) brightness(1.1)", "price": 150, "currency": "fest", "season": "summer"},
+    "mint": {"name": "Мятный", "filter": "hue-rotate(95deg) saturate(0.8) brightness(1.08)", "currency": "chest", "rarity": "uncommon"},
+    "clay": {"name": "Глиняный", "filter": "sepia(0.45) saturate(1.2)", "currency": "chest", "rarity": "uncommon"},
+    "cherry": {"name": "Вишнёвый", "filter": "hue-rotate(320deg) saturate(1.5)", "currency": "chest", "rarity": "rare"},
+    "lagoon": {"name": "Лагуна", "filter": "hue-rotate(175deg) saturate(1.35) brightness(1.05)", "currency": "chest", "rarity": "rare"},
+    "moonlight": {"name": "Лунный свет", "filter": "saturate(0.15) brightness(1.22)", "currency": "chest", "rarity": "rare"},
+    "nebula": {"name": "Туманность", "filter": "hue-rotate(215deg) saturate(1.8) brightness(1.05)", "currency": "chest", "rarity": "epic"},
+    "phoenix": {"name": "Феникс", "filter": "sepia(0.6) saturate(3) hue-rotate(-25deg) brightness(1.05)", "currency": "chest", "rarity": "epic"}
+  },
+  "chests": {
+    "_note": "Случайные сундуки — только за монеты, заработанные игрой. drops: w — вес; ids — на выбор поровну (уже полученные скины, питомцы и маунты выпадают из списка, шансы пересчитываются). grow — множитель цены за каждый открытый этаж. pityRare/pityEpic — гарант: столько открытий подряд без этой редкости.",
+    "wood": {"name": "Деревянный сундук", "color": "#a3703f", "currency": "coins", "price": 250, "grow": 1.6, "pityRare": 12, "pityEpic": 0, "drops": [
+      {"kind": "gear", "rarity": "common", "w": 34}, {"kind": "gear", "rarity": "uncommon", "w": 26}, {"kind": "gear", "rarity": "rare", "w": 4},
+      {"kind": "mat", "rarity": "common", "n": 3, "w": 18}, {"kind": "item", "ids": ["potion_s", "potion_l"], "rarity": "common", "n": 2, "w": 10}, {"kind": "item", "ids": ["pet_food"], "rarity": "common", "n": 3, "w": 8}]},
+    "silver": {"name": "Серебряный сундук", "color": "#b8c4d6", "currency": "coins", "price": 900, "grow": 1.6, "pityRare": 6, "pityEpic": 50, "drops": [
+      {"kind": "gear", "rarity": "uncommon", "w": 42}, {"kind": "gear", "rarity": "rare", "w": 22}, {"kind": "gear", "rarity": "epic", "w": 2},
+      {"kind": "mat", "rarity": "uncommon", "n": 8, "w": 18}, {"kind": "item", "ids": ["seed_petfern", "seed_moonflower"], "rarity": "uncommon", "n": 3, "w": 10}, {"kind": "skin", "ids": ["mint", "clay"], "rarity": "uncommon", "w": 6}]},
+    "gold": {"name": "Золотой сундук", "color": "#ffcf4a", "currency": "coins", "price": 2500, "grow": 1.6, "pityRare": 0, "pityEpic": 15, "drops": [
+      {"kind": "gear", "rarity": "rare", "w": 62}, {"kind": "gear", "rarity": "epic", "w": 14},
+      {"kind": "mat", "rarity": "rare", "n": 20, "w": 16}, {"kind": "skin", "ids": ["cherry", "lagoon", "moonlight"], "rarity": "rare", "w": 8}]},
+    "style": {"name": "Сундук стилиста", "color": "#ff9ccf", "currency": "coins", "price": 1500, "grow": 1.6, "pityRare": 5, "pityEpic": 15, "drops": [
+      {"kind": "skin", "ids": ["dawn", "sea", "ash", "mint", "clay"], "rarity": "uncommon", "w": 38}, {"kind": "skin", "ids": ["cherry", "lagoon", "moonlight"], "rarity": "rare", "w": 18}, {"kind": "skin", "ids": ["nebula", "phoenix", "cat_pilot", "cat_samurai"], "rarity": "epic", "w": 4},
+      {"kind": "item", "ids": ["pet_food"], "rarity": "common", "n": 10, "w": 20}, {"kind": "item", "ids": ["seed_petfern", "seed_moonflower"], "rarity": "common", "n": 4, "w": 20}]},
+    "beast": {"name": "Звериный сундук", "color": "#7ac84a", "currency": "coins", "price": 1800, "grow": 1.6, "pityRare": 8, "pityEpic": 25, "drops": [
+      {"kind": "item", "ids": ["pet_food"], "rarity": "common", "n": 12, "w": 52}, {"kind": "item", "ids": ["seed_petfern"], "rarity": "uncommon", "n": 6, "w": 20},
+      {"kind": "pet", "ids": ["spark", "droplet", "ember", "owl"], "rarity": "rare", "w": 16}, {"kind": "mount", "ids": ["boar", "wolf", "shellcrab", "hound"], "rarity": "rare", "w": 9}, {"kind": "pet", "ids": ["moth", "dragon"], "rarity": "epic", "w": 3}]},
+    "star": {"name": "Звёздный сундук", "color": "#c77dff", "currency": "coins", "price": 7000, "grow": 1.6, "pityRare": 0, "pityEpic": 5, "drops": [
+      {"kind": "gear", "rarity": "rare", "w": 50}, {"kind": "gear", "rarity": "epic", "w": 34}, {"kind": "skin", "ids": ["nebula", "phoenix", "cat_pilot", "cat_samurai", "aurora", "gold"], "rarity": "epic", "w": 8},
+      {"kind": "pet", "ids": ["moth", "dragon"], "rarity": "epic", "w": 4}, {"kind": "mount", "ids": ["walker", "disc"], "rarity": "epic", "w": 4}]}
+  },
+  "zsets": {
+    "_note": "Сундуки за zCoin: случайности нет, содержимое показано до покупки. v — цена части в zC; цена сундука — сумма частей, которых ещё нет, минус discount. Сундук без скинов, питомцев и маунтов можно покупать снова.",
+    "travel": {"name": "Сундук путника", "color": "#a3703f", "discount": 0.2, "parts": [{"kind": "item", "id": "potion_l", "n": 10, "v": 40}, {"kind": "item", "id": "pet_food", "n": 15, "v": 40}, {"kind": "item", "id": "seed_moonflower", "n": 4, "v": 20}]},
+    "cats": {"name": "Гардероб котика", "color": "#5fa8ff", "discount": 0.2, "parts": [{"kind": "skin", "id": "cat_pilot", "n": 1, "v": 400}, {"kind": "skin", "id": "cat_samurai", "n": 1, "v": 400}]},
+    "wheels": {"name": "Сундук механика", "color": "#b8c4d6", "discount": 0.2, "parts": [{"kind": "mount", "id": "walker", "n": 1, "v": 250}, {"kind": "mount", "id": "disc", "n": 1, "v": 300}]},
+    "sky": {"name": "Сундук сияния", "color": "#6fe0c8", "discount": 0.2, "parts": [{"kind": "skin", "id": "aurora", "n": 1, "v": 300}, {"kind": "pet", "id": "moth", "n": 1, "v": 400}, {"kind": "item", "id": "pet_food", "n": 10, "v": 30}]},
+    "royal": {"name": "Королевский сундук", "color": "#ffcf4a", "discount": 0.25, "parts": [{"kind": "skin", "id": "gold", "n": 1, "v": 500}, {"kind": "pet", "id": "dragon", "n": 1, "v": 550}, {"kind": "skin", "id": "phoenix", "n": 1, "v": 350}, {"kind": "item", "id": "pet_food", "n": 20, "v": 50}]}
+  },
+  "achievements": [
+    {"id": "first_blood", "name": "Первая кровь", "desc": "Победите первого врага", "kind": "stat", "key": "kills", "need": 1, "coins": 50},
+    {"id": "slayer_100", "name": "Охотник", "desc": "Победите 100 врагов", "kind": "stat", "key": "kills", "need": 100, "coins": 200},
+    {"id": "slayer_1000", "name": "Гроза подземелий", "desc": "Победите 1000 врагов", "kind": "stat", "key": "kills", "need": 1000, "zcoin": 10},
+    {"id": "slayer_5000", "name": "Легенда небес", "desc": "Победите 5000 врагов", "kind": "stat", "key": "kills", "need": 5000, "zcoin": 30},
+    {"id": "props_50", "name": "Погром", "desc": "Разбейте 50 ящиков, бочек и ваз", "kind": "stat", "key": "props", "need": 50, "coins": 150},
+    {"id": "props_500", "name": "Ураган", "desc": "Разбейте 500 ящиков, бочек и ваз", "kind": "stat", "key": "props", "need": 500, "zcoin": 10},
+    {"id": "barrel_10", "name": "Подрывник", "desc": "Победите 10 врагов взрывом бочки", "kind": "stat", "key": "barrelKills", "need": 10, "coins": 200},
+    {"id": "statue_5", "name": "Паломник", "desc": "Получите 5 благословений у статуй", "kind": "stat", "key": "statues", "need": 5, "coins": 300},
+    {"id": "trial_1", "name": "Испытанный", "desc": "Пройдите испытание у печати", "kind": "stat", "key": "trials", "need": 1, "coins": 300},
+    {"id": "trial_10", "name": "Мастер испытаний", "desc": "Пройдите 10 испытаний", "kind": "stat", "key": "trials", "need": 10, "zcoin": 15},
+    {"id": "runs_1", "name": "Первый трофей", "desc": "Выйдите из забега с добычей", "kind": "stat", "key": "runsWon", "need": 1, "coins": 150},
+    {"id": "runs_10", "name": "Бывалый", "desc": "Выйдите из забега с добычей 10 раз", "kind": "stat", "key": "runsWon", "need": 10, "zcoin": 10},
+    {"id": "floor_1", "name": "Сакуровые сады", "desc": "Победите босса этажа 1", "kind": "cleared", "key": "1.5", "need": 1, "coins": 300},
+    {"id": "floor_2", "name": "Лунные руины", "desc": "Победите босса этажа 2", "kind": "cleared", "key": "2.5", "need": 1, "coins": 600},
+    {"id": "floor_3", "name": "Грозовая гавань", "desc": "Победите босса этажа 3", "kind": "cleared", "key": "3.5", "need": 1, "zcoin": 10},
+    {"id": "floor_4", "name": "Пепельная кузня", "desc": "Победите босса этажа 4", "kind": "cleared", "key": "4.5", "need": 1, "zcoin": 15},
+    {"id": "floor_5", "name": "Звёздный трон", "desc": "Победите босса этажа 5", "kind": "cleared", "key": "5.5", "need": 1, "zcoin": 25},
+    {"id": "bosses_all", "name": "Охотник на боссов", "desc": "Встретьте всех 25 боссов", "kind": "bosses", "need": 25, "zcoin": 30},
+    {"id": "abyss_10", "name": "Глубина 10", "desc": "Спуститесь в Бездне на глубину 10", "kind": "abyss", "need": 10, "coins": 300},
+    {"id": "abyss_25", "name": "Глубина 25", "desc": "Спуститесь в Бездне на глубину 25", "kind": "abyss", "need": 25, "zcoin": 15},
+    {"id": "abyss_50", "name": "Дно Бездны", "desc": "Спуститесь в Бездне на глубину 50", "kind": "abyss", "need": 50, "zcoin": 40},
+    {"id": "codex_25", "name": "Коллекционер", "desc": "Соберите 25 видов оружия", "kind": "codexW", "need": 25, "coins": 300},
+    {"id": "codex_60", "name": "Оружейник", "desc": "Соберите 60 видов оружия", "kind": "codexW", "need": 60, "zcoin": 15},
+    {"id": "codex_all", "name": "Арсенал небес", "desc": "Соберите все 105 видов оружия", "kind": "codexW", "need": 105, "zcoin": 50},
+    {"id": "armor_15", "name": "Модник", "desc": "Соберите 15 видов брони и шлемов", "kind": "codexA", "need": 15, "coins": 300},
+    {"id": "upgrade_5", "name": "Кузнец-мастер", "desc": "Улучшите оружие до +5", "kind": "plus", "need": 5, "zcoin": 10},
+    {"id": "heroes_5", "name": "Отряд", "desc": "Соберите 5 героев", "kind": "heroes", "need": 5, "coins": 500},
+    {"id": "heroes_all", "name": "Все в сборе", "desc": "Соберите всех 10 героев", "kind": "heroes", "need": 10, "zcoin": 30},
+    {"id": "daily_1", "name": "Испытание дня", "desc": "Пройдите испытание дня", "kind": "stat", "key": "daily", "need": 1, "zcoin": 10},
+    {"id": "rush_1", "name": "Без передышки", "desc": "Пройдите режим «Только боссы»", "kind": "stat", "key": "bossRush", "need": 1, "zcoin": 30},
+    {"id": "garden_10", "name": "Садовод", "desc": "Соберите урожай 10 раз", "kind": "stat", "key": "harvests", "need": 10, "coins": 300},
+    {"id": "mercs_3", "name": "Командир", "desc": "Наймите 3 наёмников", "kind": "stat", "key": "mercs", "need": 3, "coins": 300},
+    {"id": "luck_20", "name": "Счастливчик", "desc": "Сыграйте в автомат удачи 20 раз", "kind": "stat", "key": "luck", "need": 20, "coins": 300},
+    {"id": "weekly_1", "name": "Испытание недели", "desc": "Пройдите испытание недели", "kind": "stat", "key": "weekly", "need": 1, "zcoin": 15},
+    {"id": "fest_100", "name": "Праздничный дух", "desc": "Соберите 100 праздничных жетонов", "kind": "stat", "key": "festTokens", "need": 100, "zcoin": 10}
+  ],
+  "talents": [
+    {"id": "t_power", "branch": "might", "name": "Сила удара", "desc": "+4% урона за ранг", "max": 3, "lvl": 1, "k": "dmg", "v": 0.04},
+    {"id": "t_crit", "branch": "might", "name": "Меткость", "desc": "+3% шанса крита за ранг", "max": 3, "lvl": 1, "k": "crit", "v": 0.03},
+    {"id": "t_combo", "branch": "might", "name": "Завершающий удар", "desc": "+12% урона последнего удара серии за ранг", "max": 3, "lvl": 8, "k": "combo", "v": 0.12},
+    {"id": "t_weak", "branch": "might", "name": "Знание слабостей", "desc": "+8% урона по цели, слабой к вашей стихии, за ранг", "max": 3, "lvl": 16, "k": "weak", "v": 0.08},
+    {"id": "t_vital", "branch": "guard", "name": "Живучесть", "desc": "+6% здоровья за ранг", "max": 3, "lvl": 1, "k": "hp", "v": 0.06},
+    {"id": "t_armor", "branch": "guard", "name": "Прочная броня", "desc": "+8% брони за ранг", "max": 3, "lvl": 1, "k": "armor", "v": 0.08},
+    {"id": "t_second", "branch": "guard", "name": "Второе дыхание", "desc": "Броня начинает восстанавливаться на 0,4 с раньше за ранг", "max": 3, "lvl": 8, "k": "armorDelay", "v": 0.4},
+    {"id": "t_herb", "branch": "guard", "name": "Травник", "desc": "Зелья лечат на 15% больше за ранг", "max": 3, "lvl": 16, "k": "potion", "v": 0.15},
+    {"id": "t_swift", "branch": "skill", "name": "Лёгкий шаг", "desc": "+4% скорости за ранг", "max": 3, "lvl": 1, "k": "speed", "v": 0.04},
+    {"id": "t_dodge", "branch": "skill", "name": "Ловкость", "desc": "Скачок тратит на 15% меньше энергии за ранг", "max": 3, "lvl": 1, "k": "dodge", "v": 0.15},
+    {"id": "t_focus", "branch": "skill", "name": "Сосредоточенность", "desc": "−6% перезарядки навыка за ранг", "max": 3, "lvl": 8, "k": "cdr", "v": 0.06},
+    {"id": "t_fury", "branch": "skill", "name": "Ярость", "desc": "Ульта копится на 10% быстрее за ранг", "max": 3, "lvl": 16, "k": "ult", "v": 0.1}
+  ],
+  "talentBranches": {"might": "Мощь", "guard": "Стойкость", "skill": "Мастерство"},
+  "mounts": {
+    "boar": {"name": "Лесной вепрь", "kind": "beast", "art": "sprite", "sprite": "mob_boar", "h": 44, "saddle": [0.4, 0.38], "speed": 1.35, "hp": 70, "ability": "ram", "mult": 0.9, "floor": 1, "price": 1500, "currency": "coins", "desc": "Таранит врагов на бегу: урон ×0.9 и отбрасывание."},
+    "wolf": {"name": "Лунный волк", "kind": "beast", "art": "sprite", "sprite": "mob_wolf", "h": 48, "saddle": [0.38, 0.5], "speed": 1.55, "hp": 55, "ability": "bite", "mult": 0.7, "cd": 1.0, "floor": 2, "price": 2500, "currency": "coins", "desc": "Самый быстрый зверь: раз в секунду кусает ближайшего врага ×0.7."},
+    "shellcrab": {"name": "Панцирный краб", "kind": "beast", "art": "sprite", "sprite": "mob_g_tide_crab", "h": 40, "saddle": [0.45, 0.24], "speed": 1.05, "hp": 160, "ability": "shell", "mult": 0.5, "floor": 3, "price": 3500, "currency": "coins", "desc": "Медленный, но крепкий: принимает удары вполсилы и расталкивает врагов ×0.5."},
+    "hound": {"name": "Пепельная гончая", "kind": "beast", "art": "sprite", "sprite": "mob_ash_hound", "h": 50, "saddle": [0.4, 0.45], "speed": 1.45, "hp": 65, "ability": "fireTrail", "mult": 0.3, "floor": 4, "price": 4000, "currency": "coins", "desc": "Оставляет на бегу горящий след: враги в нём горят."},
+    "walker": {"name": "Искровой шагоход", "kind": "mech", "art": "sprite", "sprite": "mob_spark_crab", "h": 42, "saddle": [0.55, 0.3], "speed": 1.15, "hp": 110, "ability": "zap", "mult": 0.6, "cd": 0.9, "range": 200, "floor": 3, "price": 250, "currency": "zcoin", "desc": "Механизм с разрядником: бьёт молнией ближайшего врага ×0.6."},
+    "disc": {"name": "Облачный диск", "kind": "mech", "art": "disc", "seat": 14, "speed": 1.5, "hp": 45, "hover": true, "floor": 2, "price": 300, "currency": "zcoin", "desc": "Парит над ловушками, лавой и ядом; быстрый, но хрупкий."},
+    "pumpkin": {"name": "Тыквенная повозка", "kind": "mech", "art": "pumpkin", "seat": 12, "speed": 1.4, "hp": 80, "ability": "fireTrail", "mult": 0.35, "season": "autumn", "price": 300, "currency": "fest", "desc": "Праздник «Ночь фонарей»: катится и оставляет тлеющие угли."},
+    "sled": {"name": "Снежные сани", "kind": "mech", "art": "sled", "seat": 10, "speed": 1.6, "hp": 60, "ability": "frostTrail", "mult": 0.15, "season": "winter", "price": 300, "currency": "fest", "desc": "Праздник «Звёздная зима»: ледяной след замедляет врагов."},
+    "sakura": {"name": "Облако сакуры", "kind": "mech", "art": "cloud", "seat": 20, "speed": 1.45, "hp": 55, "hover": true, "ability": "petalAura", "floor": 1, "season": "spring", "price": 300, "currency": "fest", "desc": "Праздник сакуры: парит, лепестки замедляют врагов рядом."},
+    "carpet": {"name": "Ковёр-самолёт", "kind": "mech", "art": "carpet", "seat": 12, "speed": 1.6, "hp": 50, "hover": true, "ability": "zap", "mult": 0.5, "cd": 1.2, "range": 180, "el": "light", "season": "summer", "price": 300, "currency": "fest", "desc": "Солнечная ярмарка: парит и бьёт солнечными искрами ×0.5."}
+  },
+  "seasons": {
+    "autumn": {"name": "Ночь фонарей", "from": [10, 20], "to": [11, 30], "tokenName": "Фонарики", "icon": "🏮", "color": "#ffb13b", "fx": "leaves", "mount": "pumpkin", "skin": "fest_autumn"},
+    "winter": {"name": "Звёздная зима", "from": [12, 15], "to": [1, 20], "tokenName": "Снежинки", "icon": "❄", "color": "#9fe3ff", "fx": "snow", "mount": "sled", "skin": "fest_winter"},
+    "spring": {"name": "Праздник сакуры", "from": [3, 20], "to": [4, 30], "tokenName": "Лепестки", "icon": "🌸", "color": "#ffb7da", "fx": "petals", "mount": "sakura", "skin": "fest_spring"},
+    "summer": {"name": "Солнечная ярмарка", "from": [6, 20], "to": [7, 31], "tokenName": "Солнышки", "icon": "☀", "color": "#ffd23f", "fx": "fireflies", "mount": "carpet", "skin": "fest_summer"}
+  },
+  "festShop": [{"kind": "mount"}, {"kind": "skin"}, {"id": "skill_token", "n": 1, "price": 40}, {"id": "seed_mystic", "n": 1, "price": 60}, {"id": "potion_l", "n": 2, "price": 30}, {"id": "pet_food", "n": 3, "price": 20}],
+  "net": { "_note": "url — сервер кооператива и рекордов (игрок может сменить его в окне «Кооп»). api — сервер облачного сохранения, проверки покупок и аналитики (https://…); пусто — всё это выключено. verifyPurchases — выдавать покупки Google Play только после проверки на сервере (нужен api). Развёртывание — server/README.md. googleClientId — OAuth client ID «веб-приложения» из Google Cloud Console для входа через Google (пусто — все играют гостями). topup — показывать в настройках UID и одноразовый код для сайта пополнения (нужен api).", "url": "", "api": "", "verifyPurchases": false, "googleClientId": "", "topup": false },
+  "telemetry": { "_note": "Аналитика и отчёты о сбоях: работают, только если задан net.api; игрок включает и выключает в настройках. optIn — по умолчанию выключено (игра для детей).", "enabled": true, "optIn": true }
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- Эталон для проверки слоя рисования Unity-порта: тот же рисунок, что unity/Assets/Scripts/Editor/GfxSelfTest.cs (Draw).
+     Открыть через сервер разработки: http://localhost:8767/tools/gfx_selftest.html -->
+<html><head><meta charset="utf-8"><title>gfx selftest</title>
+<link rel="stylesheet" href="../css/fonts.css">
+<style>body { margin: 0; background: #111; } canvas { display: block; }</style></head>
+<body><canvas id="c" width="800" height="600"></canvas>
+<script>
+async function run() {
+  await document.fonts.load('600 22px "Pixelify Sans"', 'Небесная');
+  const img = await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = '../assets/sprites/hero_cat/down.png'; });
+  const c = document.getElementById('c'), g = c.getContext('2d');
+  const mk = (w, h) => { const o = document.createElement('canvas'); o.width = w; o.height = h; return o; };
+  g.fillStyle = '#223044'; g.fillRect(0, 0, 800, 600);
+  g.fillStyle = '#ff6a4a'; g.fillRect(20, 20, 80, 60);
+  g.globalAlpha = 0.5; g.fillStyle = '#4ad2ff'; g.fillRect(60, 40, 80, 60); g.globalAlpha = 1;
+  g.strokeStyle = '#ffe14a'; g.lineWidth = 3; g.strokeRect(160.5, 20.5, 70, 60);
+  g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(250, 20, 60, 60);
+  g.fillStyle = '#7dff7a'; g.beginPath(); g.arc(60, 150, 30, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.beginPath(); g.arc(140, 150, 28, 0.4, Math.PI * 1.5); g.stroke();
+  g.fillStyle = '#c9b6ff'; g.beginPath(); g.ellipse(230, 150, 40, 18, 0.5, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#1a1228'; g.lineWidth = 2; g.beginPath(); g.ellipse(230, 150, 40, 18, 0.5, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#ffcf4a'; g.beginPath(); g.moveTo(300, 150); g.arc(300, 150, 30, -0.6, 0.9); g.closePath(); g.fill();
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 === 0 ? 36 : 15; if (i === 0) g.moveTo(60 + Math.cos(a) * r, 250 + Math.sin(a) * r); else g.lineTo(60 + Math.cos(a) * r, 250 + Math.sin(a) * r); }
+  g.closePath(); g.fillStyle = '#ffd23f'; g.fill(); g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#7a4e10'; g.stroke(); g.lineJoin = 'miter';
+  g.strokeStyle = '#ff9ccc'; g.lineWidth = 8; g.beginPath(); g.moveTo(120, 220); g.lineTo(160, 280); g.lineTo(200, 220); g.lineTo(240, 280); g.stroke();
+  g.lineCap = 'round'; g.strokeStyle = '#9fd8ff'; g.lineWidth = 6; g.beginPath(); g.moveTo(260, 225); g.quadraticCurveTo(300, 300, 340, 225); g.stroke(); g.lineCap = 'butt';
+  g.setLineDash([10, 6]); g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.moveTo(120, 300); g.lineTo(340, 300); g.stroke(); g.setLineDash([]);
+  g.globalAlpha = 0.5; g.strokeStyle = '#ffffff'; g.lineWidth = 10; g.lineJoin = 'round'; g.beginPath(); g.moveTo(20, 330); g.lineTo(100, 380); g.lineTo(100, 330); g.lineTo(20, 380); g.stroke(); g.globalAlpha = 1; g.lineJoin = 'miter';
+  const lg = g.createLinearGradient(380, 20, 520, 80); lg.addColorStop(0, '#ff4a4a'); lg.addColorStop(0.5, '#ffe14a'); lg.addColorStop(1, '#4a7dff');
+  g.fillStyle = lg; g.fillRect(380, 20, 140, 60);
+  const rg = g.createRadialGradient(600, 60, 4, 600, 60, 44); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.4, 'rgba(255,200,80,0.8)'); rg.addColorStop(1, 'rgba(255,120,0,0)');
+  g.fillStyle = rg; g.fillRect(550, 10, 100, 100);
+  const rg2 = g.createRadialGradient(720, 60, 10, 720, 60, 40); rg2.addColorStop(0, '#ffffff'); rg2.addColorStop(1, '#203060');
+  g.fillStyle = rg2; g.beginPath(); g.arc(720, 60, 40, 0, Math.PI * 2); g.fill();
+  g.globalCompositeOperation = 'lighter';
+  g.fillStyle = 'rgba(255,0,0,0.7)'; g.beginPath(); g.arc(410, 160, 30, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(0,255,0,0.7)'; g.beginPath(); g.arc(440, 160, 30, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(0,0,255,0.7)'; g.beginPath(); g.arc(425, 185, 30, 0, Math.PI * 2); g.fill();
+  g.globalCompositeOperation = 'source-over';
+  const oc = mk(100, 100), q = oc.getContext('2d');
+  q.fillStyle = '#6a8cff'; q.fillRect(0, 0, 100, 100);
+  q.globalCompositeOperation = 'destination-out'; q.beginPath(); q.arc(50, 50, 28, 0, Math.PI * 2); q.fill();
+  q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(255,80,80,0.8)'; q.fillRect(0, 50, 100, 50);
+  q.globalCompositeOperation = 'source-over';
+  g.drawImage(oc, 500, 130);
+  g.save(); g.translate(680, 180); g.rotate(0.4); g.globalAlpha = 0.8; g.drawImage(oc, -40, -40, 80, 80); g.restore();
+  g.save(); g.beginPath(); g.arc(430, 290, 45, 0, Math.PI * 2); g.clip();
+  for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 === 0 ? '#ffe14a' : '#ff6a4a'; g.fillRect(380 + i * 9, 240, 9, 100); }
+  g.restore();
+  g.fillStyle = '#7dff7a'; g.fillRect(480, 280, 20, 20);
+  const sc = mk(120, 60), sq = sc.getContext('2d');
+  const sl = sq.createLinearGradient(0, 0, 120, 0); sl.addColorStop(0, '#202020'); sl.addColorStop(1, '#e0e0e0'); sq.fillStyle = sl; sq.fillRect(0, 0, 120, 60);
+  sq.globalCompositeOperation = 'soft-light'; sq.fillStyle = 'rgba(255,110,50,0.6)'; sq.fillRect(0, 20, 120, 40); sq.globalCompositeOperation = 'source-over';
+  g.drawImage(sc, 540, 250);
+  g.font = '600 22px "Pixelify Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.lineWidth = 4; g.strokeStyle = '#000000'; g.strokeText('Небесная арка 123', 200, 440); g.fillStyle = '#ffe9a8'; g.fillText('Небесная арка 123', 200, 440);
+  g.font = 'bold 14px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.fillText('Sky Arc: ◆ ⇄ ! Қазақша', 20, 480);
+  g.strokeStyle = '#ff4a4a'; g.lineWidth = 1; g.beginPath(); g.moveTo(20, 480); g.lineTo(380, 480); g.moveTo(200, 400); g.lineTo(200, 450); g.stroke();
+  g.font = '12px "Pixelify Sans"'; g.textAlign = 'right'; g.textBaseline = 'top'; g.fillStyle = '#9fd8ff'; g.fillText('+120 ◉', 380, 500);
+  if (img) {
+    g.drawImage(img, 420, 380, 80, 80 * img.height / img.width);
+    g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, img.width / 2, img.height / 2, 520, 380, 80, 80); g.imageSmoothingEnabled = true;
+    g.save(); g.translate(660, 430); g.scale(-1, 1); g.rotate(0.3); g.drawImage(img, -30, -40, 60, 60 * img.height / img.width); g.restore();
+    const tc = mk(img.width, img.height), tq = tc.getContext('2d');
+    tq.filter = 'hue-rotate(120deg)'; tq.drawImage(img, 0, 0); tq.filter = 'none';
+    g.drawImage(tc, 720, 380, 60, 60 * img.height / img.width);
+    const sc2 = mk(img.width, img.height), s2 = sc2.getContext('2d');
+    s2.drawImage(img, 0, 0); s2.globalCompositeOperation = 'source-in'; s2.fillStyle = '#1a1228'; s2.fillRect(0, 0, img.width, img.height);
+    g.drawImage(sc2, 720, 480, 60, 60 * img.height / img.width);
+  }
+  g.save(); g.shadowColor = '#7dd2ff'; g.shadowBlur = 12; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(460, 540, 14, 0, Math.PI * 2); g.fill(); g.restore();
+  const d = g.getImageData(40, 40, 1, 1).data;
+  g.fillStyle = 'rgba(' + d[0] + ',' + d[1] + ',' + d[2] + ',1)'; g.fillRect(560, 520, 30, 30);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.strokeRect(559.5, 519.5, 31, 31);
+  window.__done = true;
+  // сохранить эталон рядом (если запущен приёмник файлов)
+  try { await fetch('http://127.0.0.1:8768/gfx_selftest_web.png', { method: 'POST', body: c.toDataURL('image/png') }); window.__saved = true; } catch (e) { window.__saved = false; }
+}
+run();
+</script></body></html>

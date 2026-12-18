@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Arc — эмулятор телефона</title>
+<!-- Страница для разработки: игра в рамке телефона в горизонтали. Мышь работает как палец (касания),
+     интерфейс включается в сенсорном виде. В сборку для телефона (tools/build_mobile.py) не попадает. -->
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #14121c; color: #e8e4f2; font: 14px/1.3 system-ui, "Segoe UI", sans-serif; overflow: hidden; }
+  #wrap { position: absolute; inset: 0 0 44px 0; display: flex; align-items: center; justify-content: center; }
+  #phone { position: relative; background: #0b0a10; border-radius: 36px; padding: 14px 40px; box-shadow: 0 0 0 3px #3a3648, 0 0 0 7px #1c1a24, 0 18px 50px #000c; transform-origin: center; }
+  #phone::before { content: ""; position: absolute; left: 15px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #23212e; box-shadow: inset 0 0 0 2px #2e2b3c; }
+  #phone::after { content: ""; position: absolute; right: -10px; top: 30%; width: 4px; height: 60px; border-radius: 2px; background: #2e2b3c; }
+  #screen { display: block; border: 0; border-radius: 16px; background: #000; }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; display: flex; gap: 8px; align-items: center; justify-content: center; background: #1c1a24; border-top: 1px solid #2e2b3c; }
+  #bar select, #bar button { background: #2c2840; color: #fff; border: 1px solid #4a4466; border-radius: 6px; padding: 5px 10px; font: inherit; cursor: pointer; }
+  #bar span { opacity: .7; font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="phone"><iframe id="screen" src="index.html" allow="autoplay"></iframe></div></div>
+<div id="bar">
+  <select id="model">
+    <option value="800x360">Android 20:9 · 800×360</option>
+    <option value="844x390">iPhone · 844×390</option>
+    <option value="740x360">Android 18.5:9 · 740×360</option>
+    <option value="640x360">Маленький · 640×360</option>
+  </select>
+  <button id="reload">↻ Перезапустить</button>
+  <span>мышь = палец · WASD тоже работает</span>
+</div>
+<script>
+(function () {
+  const frame = document.getElementById('screen'), phone = document.getElementById('phone'), wrap = document.getElementById('wrap'), model = document.getElementById('model');
+  let W = 800, H = 360;
+  try { const m = localStorage.getItem('skyarc_phone_model'); if (m) model.value = m; } catch (e) { /* без хранилища */ }
+
+  // Телефон целиком вписывается в окно.
+  function fit() {
+    [W, H] = model.value.split('x').map(Number);
+    frame.style.width = W + 'px'; frame.style.height = H + 'px';
+    const pw = W + 80, ph = H + 28, k = Math.min(1, (wrap.clientWidth - 24) / pw, (wrap.clientHeight - 24) / ph);
+    phone.style.transform = 'scale(' + k + ')';
+  }
+  model.onchange = () => { try { localStorage.setItem('skyarc_phone_model', model.value); } catch (e) { /* ничего */ } fit(); frame.contentWindow.location.reload(); };
+  document.getElementById('reload').onclick = () => frame.contentWindow.location.reload();
+  window.addEventListener('resize', fit);
+  fit();
+
+  // Внутри игры: сенсорный режим, стили телефона и касания мышью.
+  frame.addEventListener('load', () => {
+    const win = frame.contentWindow, doc = frame.contentDocument;
+    if (!win || !doc) return;
+    // 1) игра считает экран сенсорным (автоприцел, полный экран не запрашивается — мы в рамке)
+    const ready = () => {
+      if (!win.SA || !win.SA.Input) { setTimeout(ready, 100); return; }
+      win.SA.Input.touchDevice = () => true;
+      if (win.SA.Mobile) win.SA.Mobile.setWanted(false);
+      if (win.SA.game && win.SA.game.profile && win.SA.game.profile.settings.aimMode === 'manual') win.SA.game.profile.settings.aimMode = 'auto';
+    };
+    ready();
+    // 2) правила «(hover: none) and (pointer: coarse)» включаются как на телефоне
+    for (const sh of doc.styleSheets) {
+      let rules; try { rules = sh.cssRules; } catch (e) { continue; }
+      const add = [];
+      for (const r of rules) if (r.media && /pointer:\s*coarse/.test(r.conditionText || r.media.mediaText)) {
+        const cond = (r.conditionText || r.media.mediaText).replace(/\(hover:\s*none\)\s*and\s*\(pointer:\s*coarse\)/, 'all');
+        add.push('@media ' + cond + ' {' + Array.from(r.cssRules).map((x) => x.cssText).join('\n') + '}');
+      }
+      for (const t of add) try { sh.insertRule(t, sh.cssRules.length); } catch (e) { /* пропустить */ }
+    }
+    // 3) мышь — как палец: mousedown/move/up превращаются в touchstart/move/end (клики по меню работают как обычно)
+    let active = null;
+    const touch = (type, e) => {
+      const t = new win.Touch({ identifier: 1, target: active.target, clientX: e.clientX, clientY: e.clientY, pageX: e.pageX, pageY: e.pageY, screenX: e.screenX, screenY: e.screenY, radiusX: 10, radiusY: 10, force: 1 });
+      const list = type === 'touchend' ? [] : [t];
+      active.target.dispatchEvent(new win.TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: list, targetTouches: list, changedTouches: [t] }));
+    };
+    doc.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      const target = doc.elementFromPoint(e.clientX, e.clientY);
+      if (!target) return;
+      // кнопки окон (меню, магазин) — обычным кликом; игровое поле и кнопки боя — касанием
+      if (target.closest('#panel, #title, #splash, #layoutEd .le-bar, select, input')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      active = { target };
+      touch('touchstart', e);
+    }, true);
+    win.addEventListener('mousemove', (e) => { if (!active) return; e.stopImmediatePropagation(); touch('touchmove', e); }, true);
+    win.addEventListener('mouseup', (e) => { if (!active) return; e.stopImmediatePropagation(); touch('touchend', e); active = null; }, true);
+    frame.focus();
+  });
+})();
+</script>
+</body>
+</html>

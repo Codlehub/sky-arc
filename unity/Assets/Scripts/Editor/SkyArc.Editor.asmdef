@@ -1,0 +1,16 @@
+{
+  "name": "SkyArc.Editor",
+  "rootNamespace": "SkyArc.EditorTools",
+  "references": ["SkyArc"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": ["SKYARC_JSON"],
+  "versionDefines": [
+    { "name": "com.unity.nuget.newtonsoft-json", "expression": "", "define": "SKYARC_JSON" }
+  ],
+  "noEngineReferences": false
+}

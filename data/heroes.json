@@ -1,0 +1,85 @@
+{
+  "_note": "Происхождения героев. auto — рисунок автоатаки (серия множителей, интервал, эффект последнего удара: split3|shockwave|lunge|slowBolt|curseBolt|toxinBolt|shieldBash|wave|pierce). Оружие меняет урон/дальность/стихию, но не рисунок. currency coins|zcoin. extra — дополнительные особые навыки для выбора (ведьма, ящерица).",
+  "list": [
+    {
+      "id": "hunter", "name": "Охотник на демонов", "nick": "Зердебек", "sprite": "hero_cat", "art": true,
+      "hp": 120, "speed": 135, "atkMul": 1.0, "def": 0,
+      "auto": {"hits": [0.8, 1.0, 1.3], "interval": 0.8, "last": "pierce"},
+      "special": "hunter_mark", "ult": "hunter_seal", "alt": ["hunter_volley", "hunter_backstab"], "altUlt": ["hunter_pillars", "hunter_oath"], "startWeapon": "w_novice_sword",
+      "price": 0, "currency": "coins",
+      "desc": "Точный урон по отмеченной цели. Серия из трёх ударов 80/100/130%."
+    },
+    {
+      "id": "fox", "name": "Девятихвостый лис", "nick": "Кицунэ", "sprite": "hero_fox", "art": true,
+      "hp": 100, "speed": 145, "atkMul": 1.1, "def": 0,
+      "auto": {"hits": [1.0, 1.0, 1.25], "interval": 0.7, "last": "split3"},
+      "special": "fox_decoy", "ult": "fox_nine", "alt": ["fox_fan", "fox_mist"], "altUlt": ["fox_illusions", "fox_ring"], "startWeapon": "w_fey_fan",
+      "price": 1200, "currency": "coins",
+      "desc": "Магия и манёвренность. Третья атака раскалывается на три лисьих огня."
+    },
+    {
+      "id": "angel", "name": "Ангел", "nick": "Серафина", "sprite": "hero_angel", "art": true,
+      "hp": 130, "speed": 130, "atkMul": 0.95, "def": 6,
+      "auto": {"hits": [0.9, 1.0, 1.2], "interval": 0.85, "last": "shieldBash"},
+      "special": "light_guard", "ult": "heaven_circle", "alt": ["angel_mend", "angel_spear"], "altUlt": ["angel_grace", "angel_judgement"], "startWeapon": "w_angel_shield",
+      "price": 1500, "currency": "coins",
+      "desc": "Защита и очищение. Третий удар даёт короткий щит. Уязвима к драконьей стихии."
+    },
+    {
+      "id": "siren", "name": "Сирена", "nick": "Марина", "sprite": "hero_siren", "art": true,
+      "hp": 105, "speed": 138, "atkMul": 1.1, "def": 0,
+      "auto": {"hits": [0.9, 1.0, 1.1], "interval": 0.75, "last": "wave"},
+      "special": "sound_wave", "ult": "tide_call", "alt": ["siren_orb", "siren_lullaby"], "altUlt": ["siren_whirlpool", "siren_song"], "startWeapon": "w_water_wand",
+      "price": 1500, "currency": "coins",
+      "desc": "Водный контроль: третий удар выпускает пробивающую волну, звуковая метка замедляет."
+    },
+    {
+      "id": "werewolf", "name": "Лунный оборотень", "nick": "Фенрир", "sprite": "hero_werewolf", "art": true,
+      "hp": 115, "speed": 152, "atkMul": 1.05, "def": 0,
+      "auto": {"hits": [0.7, 0.7, 0.8, 1.2], "interval": 0.55, "last": "lunge"},
+      "special": "moon_dash", "ult": "moon_hunt", "alt": ["wolf_howl", "wolf_shadow"], "altUlt": ["wolf_bloodmoon", "wolf_eclipse"], "startWeapon": "w_dark_claws",
+      "price": 1800, "currency": "coins",
+      "desc": "Скорость и физический крит. Серия из четырёх ударов, последний — выпад вперёд."
+    },
+    {
+      "id": "golem", "name": "Голем", "nick": "Базальт", "sprite": "hero_golem", "art": true,
+      "hp": 165, "speed": 115, "atkMul": 1.05, "def": 10,
+      "auto": {"hits": [1.2, 1.8], "interval": 1.1, "last": "shockwave"},
+      "special": "stone_strike", "ult": "stone_bastion", "alt": ["golem_quake", "golem_skin"], "altUlt": ["golem_spikes", "golem_totem"], "startWeapon": "w_nature_hammer",
+      "price": 2200, "currency": "coins",
+      "desc": "HP и блок. Два тяжёлых удара, второй — ударная волна вокруг."
+    },
+    {
+      "id": "griffin", "name": "Грифон", "nick": "Аэрис", "sprite": "hero_griffin", "art": true,
+      "hp": 120, "speed": 140, "atkMul": 1.05, "def": 2,
+      "auto": {"hits": [0.9, 1.0, 1.3], "interval": 0.8, "last": "lunge"},
+      "special": "dive", "ult": "storm_dive", "alt": ["griffin_gust", "griffin_feathers"], "altUlt": ["griffin_hurricane", "griffin_lance"], "startWeapon": "w_dragon_spear",
+      "price": 1800, "currency": "coins",
+      "desc": "Натиск и прыжок. Третий удар копьём — рывок вперёд."
+    },
+    {
+      "id": "medusa", "name": "Медуза", "nick": "Сфено", "sprite": "hero_medusa", "art": true,
+      "hp": 108, "speed": 134, "atkMul": 1.05, "def": 0,
+      "auto": {"hits": [0.9, 1.0, 1.15], "interval": 0.8, "last": "slowBolt", "el": "dark"},
+      "special": "gaze", "ult": "gorgon_gaze", "alt": ["medusa_snakes", "medusa_hair"], "altUlt": ["medusa_stone", "medusa_storm"], "startWeapon": "w_dark_staff",
+      "price": 2000, "currency": "coins",
+      "desc": "Замедление и окаменение: третий удар выпускает змеиный заряд."
+    },
+    {
+      "id": "witch", "name": "Ведьма", "nick": "Морриган", "sprite": "hero_witch", "art": true,
+      "hp": 114, "speed": 141, "atkMul": 1.25, "def": 0,
+      "auto": {"hits": [1.0, 1.2], "interval": 0.75, "last": "curseBolt", "el": "curse"},
+      "special": "curse_seal", "extra": ["witch_ring"], "ult": "witch_circle", "alt": ["witch_hex", "witch_broom"], "altUlt": ["witch_sabbath", "witch_blight"], "startWeapon": "w_curse_wand",
+      "price": 550, "currency": "zcoin",
+      "desc": "zCoin. Высокая магия, врождённое проклятие и дополнительный навык на выбор."
+    },
+    {
+      "id": "lizard", "name": "Ящерица", "nick": "Скарр", "sprite": "hero_lizard", "art": true,
+      "hp": 150, "speed": 122, "atkMul": 1.1, "def": 8,
+      "auto": {"hits": [0.9, 1.0, 1.2], "interval": 0.75, "last": "toxinBolt", "el": "toxin"},
+      "special": "venom_bite", "extra": ["toxic_spit"], "ult": "toxic_whirl", "alt": ["lizard_tail", "lizard_fog"], "altUlt": ["lizard_rain", "lizard_molt"], "startWeapon": "w_toxin_blades",
+      "price": 550, "currency": "zcoin",
+      "desc": "zCoin. Высокие HP и защита, врождённый токсин и дополнительный навык на выбор."
+    }
+  ]
+}

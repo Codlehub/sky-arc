@@ -1,0 +1,340 @@
+{
+ "sets": {
+  "f1": {
+   "sheet": "assets_src/decor/f1.png",
+   "bg": [
+    0,
+    0,
+    255
+   ],
+   "items": [
+    "pillar",
+    "stonelantern",
+    "sakura",
+    "bush",
+    "bamboo",
+    "sapling",
+    "shrine",
+    "lantern",
+    "rock",
+    "scroll",
+    "vines"
+   ]
+  },
+  "f2": {
+   "sheet": "assets_src/decor/f2.png",
+   "bg": [
+    255,
+    0,
+    255
+   ],
+   "items": [
+    "pillar",
+    "ruin",
+    "moontree",
+    "lamppost",
+    "mushtall",
+    "rootsbig",
+    "owlstatue",
+    "reeds",
+    "brokenpillar",
+    "grave",
+    "moonsign",
+    "vines"
+   ]
+  },
+  "f3": {
+   "sheet": "assets_src/decor/f3.png",
+   "bg": [
+    255,
+    0,
+    255
+   ],
+   "items": [
+    "pillar",
+    "anchor",
+    "net",
+    "ropecoil",
+    "rod",
+    "cannon",
+    "rock",
+    "reeds",
+    "lifebuoy",
+    "barrel",
+    "crate"
+   ]
+  },
+  "f4": {
+   "sheet": "assets_src/decor/f4.png",
+   "bg": [
+    0,
+    255,
+    0
+   ],
+   "items": [
+    "pillar",
+    "brokenpillar",
+    "brazier",
+    "bonepile",
+    "candles",
+    "cauldron",
+    "skullpile",
+    "weaponrack",
+    "chainwall",
+    "warbanner",
+    "anvil",
+    "banner"
+   ]
+  },
+  "f5": {
+   "sheet": "assets_src/decor/f5.png",
+   "bg": [
+    0,
+    255,
+    0
+   ],
+   "items": [
+    "pillar",
+    "brokenpillar",
+    "starstone",
+    "crystal",
+    "shardlet",
+    "floatrock",
+    "statue",
+    "orrery",
+    "wallrune",
+    "candles",
+    "mirror",
+    "window"
+   ]
+  },
+  "common": {
+   "sheet": "assets_src/decor/common.png",
+   "bg": [
+    255,
+    0,
+    255
+   ],
+   "items": [
+    "crate",
+    "barrel",
+    "xbarrel",
+    "pot",
+    "vase",
+    "plant",
+    "torch",
+    "torii",
+    "skull",
+    "crown",
+    "eclipse"
+   ]
+  },
+  "lobby1": {
+   "sheet": "assets_src/decor/lobby1.png",
+   "bg": [
+    0,
+    255,
+    0
+   ],
+   "items": [
+    "sofa",
+    "armchair",
+    "teatable",
+    "cafetable",
+    "bookcase",
+    "clock",
+    "floorlamp",
+    "monstera",
+    "catbed",
+    "globe",
+    "telescope",
+    "piano"
+   ],
+   "out": "lobby"
+  },
+  "lobby2": {
+   "sheet": "assets_src/decor/lobby2.png",
+   "bg": [
+    255,
+    0,
+    255
+   ],
+   "items": [
+    "arcade",
+    "jukebox",
+    "aquarium",
+    "drinkvend",
+    "fridge",
+    "cooler",
+    "dummy",
+    "trophycase",
+    "shipmodel",
+    "maptable",
+    "noticeboard",
+    "radio"
+   ],
+   "out": "lobby"
+  },
+  "lobby3": {
+   "sheet": "assets_src/decor/lobby3.png",
+   "bg": [
+    0,
+    255,
+    0
+   ],
+   "items": [
+    "grindstone",
+    "armorstand",
+    "swordbarrel",
+    "coalpile",
+    "quench",
+    "bellows",
+    "cratestack",
+    "sacks",
+    "potionshelf",
+    "scales",
+    "goldchest",
+    "cart"
+   ],
+   "out": "lobby"
+  },
+  "lobby4": {
+   "sheet": "assets_src/decor/lobby4.png",
+   "bg": [
+    255,
+    0,
+    255
+   ],
+   "items": [
+    "wateringcan",
+    "wheelbarrow",
+    "beehive",
+    "bench",
+    "flowerpots",
+    "scarecrow",
+    "saddlerack",
+    "bucket",
+    "slime",
+    "robot",
+    "sheep",
+    "sleepcat"
+   ],
+   "out": "lobby"
+  },
+  "lobby5": {
+   "sheet": "assets_src/decor/lobby5.png",
+   "bg": [
+    255,
+    0,
+    255
+   ],
+   "items": [
+    "painting",
+    "wallclock",
+    "skywindow",
+    "poster",
+    "dragonhead",
+    "swordshield",
+    "wallshelf",
+    "toolrack",
+    "horseshoes",
+    "herbs",
+    "worldmap",
+    "arrowsign"
+   ],
+   "out": "lobby"
+  },
+  "lobby6": {
+   "sheet": "assets_src/decor/lobby6.png",
+   "bg": [
+    255,
+    0,
+    255
+   ],
+   "items": [
+    "pedestal",
+    "counter",
+    "shelf",
+    "sign",
+    "rack",
+    "banner",
+    "hay",
+    "trough",
+    "fence",
+    "pedestal2",
+    "counter2",
+    "applecrate"
+   ],
+   "skip": [
+    "sign",
+    "fence",
+    "pedestal2",
+    "counter2",
+    "applecrate"
+   ],
+   "out": "lobby"
+  },
+  "town1": {
+   "sheet": "assets_src/decor/town1.png",
+   "bg": [
+    250,
+    40,
+    245
+   ],
+   "items": [
+    "house_red",
+    "house_blue",
+    "house_green",
+    "bakery",
+    "well",
+    "fountain",
+    "mstall",
+    "flowercart",
+    "signpost",
+    "mailbox",
+    "townboard",
+    "streetlamp"
+   ],
+   "out": "town"
+  },
+  "town2": {
+   "sheet": "assets_src/decor/town2.png",
+   "bg": [
+    250,
+    40,
+    245
+   ],
+   "items": [
+    "laundry",
+    "applecrates",
+    "flowerbarrel",
+    "wagon",
+    "stump",
+    "logpile",
+    "birdhouse",
+    "fruitstall",
+    "catstatue",
+    "rosearch",
+    "pumpkins",
+    "vegbed"
+   ],
+   "out": "town"
+  },
+  "church": {
+   "sheet": "assets_src/decor/church.png",
+   "bg": [
+    250,
+    60,
+    235
+   ],
+   "items": [
+    "church"
+   ],
+   "grid": [
+    1,
+    1
+   ],
+   "out": "town"
+  }
+ }
+}

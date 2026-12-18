@@ -1,0 +1,61 @@
+Sky Arc 2D - third-party notices
+================================
+
+The game uses the third-party fonts and libraries listed below.
+Full license texts are in this folder and in assets/fonts.
+
+FONTS (browser and Android builds)
+
+  Pixelify Sans
+    Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
+    SIL Open Font License 1.1 - assets/fonts/OFL-PixelifySans.txt
+
+  Press Start 2P
+    Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
+    SIL Open Font License 1.1 - assets/fonts/OFL-PressStart2P.txt
+
+LIBRARIES (Android build only)
+
+  Capacitor: @capacitor/core, @capacitor/android, @capacitor/app
+    Copyright (c) 2017-present Drifty Co.; Copyright 2020-present Ionic
+    MIT License - MIT-Capacitor.txt
+    https://github.com/ionic-team/capacitor
+
+  Capacitor Native Purchases: @capgo/native-purchases
+    Mozilla Public License 2.0 - MPL-2.0.txt
+    Used unmodified. Source code: https://github.com/Cap-go/capacitor-native-purchases
+
+  Capacitor Social Login: @capgo/capacitor-social-login (only the Google provider is included)
+    Mozilla Public License 2.0 - MPL-2.0.txt
+    Used unmodified. Source code: https://github.com/Cap-go/capacitor-social-login
+
+  AndroidX Credential Manager (androidx.credentials) and Sign in with Google (com.google.android.libraries.identity.googleid)
+    Copyright Google LLC
+    Apache License 2.0 - Apache-2.0.txt (Credential Manager); Sign in with Google is provided under the Android SDK / Google APIs terms
+
+  Google Identity Services (web sign-in button, browser version only)
+    Loaded at runtime from https://accounts.google.com/gsi/client; not bundled with the game.
+
+  Apache Cordova Android framework
+    Copyright The Apache Software Foundation
+    This product includes software developed at
+    The Apache Software Foundation (https://www.apache.org/).
+    Apache License 2.0 - Apache-2.0.txt
+
+  AndroidX libraries: appcompat, core, core-splashscreen, activity, fragment,
+  lifecycle, webkit, coordinatorlayout and their AndroidX dependencies
+    Copyright The Android Open Source Project
+    Apache License 2.0 - Apache-2.0.txt
+
+  Kotlin Standard Library and kotlinx.coroutines
+    Copyright JetBrains s.r.o. and Kotlin Programming Language contributors
+    Apache License 2.0 - Apache-2.0.txt
+
+  JetBrains Annotations, JSpecify, Guava ListenableFuture, javax.inject,
+  Firebase Encoders, Google DataTransport
+    Apache License 2.0 - Apache-2.0.txt
+
+  Google Play Billing Library and Google Play services
+  (play-services-base, -basement, -tasks, -location, -places-placereport)
+    Android Software Development Kit License Agreement
+    https://developer.android.com/studio/terms

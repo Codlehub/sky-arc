@@ -1,0 +1,17 @@
+{
+  "name": "SkyArc",
+  "rootNamespace": "SkyArc",
+  "references": ["Unity.InputSystem"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": ["SKYARC_JSON"],
+  "versionDefines": [
+    { "name": "com.unity.nuget.newtonsoft-json", "expression": "", "define": "SKYARC_JSON" },
+    { "name": "com.unity.inputsystem", "expression": "", "define": "SKYARC_INPUTSYSTEM" }
+  ],
+  "noEngineReferences": false
+}

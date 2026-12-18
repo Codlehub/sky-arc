@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Окна интерфейса без Unity: каждое окно рисуется в пустую поверхность, автомат нажимает все его кнопки
+       и проверяет, что ничего не падает. Запуск: dotnet run -c Release, после него можно перечислить окна -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>SkyArc.UiTests</RootNamespace>
+    <AssemblyName>SkyArc.UiTests</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SkyArc.Core/SkyArc.Core.csproj" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <Compile Include="../../Assets/Scripts/Gfx/**/*.cs" />
+    <Compile Include="../../Assets/Scripts/Render/**/*.cs" />
+    <Compile Include="../../Assets/Scripts/Ui/**/*.cs" />
+  </ItemGroup>
+
+</Project>

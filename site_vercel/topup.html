@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sky Arc — пополнение zCoin</title>
+<link rel="stylesheet" href="/topup.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="sky">SKY</span><span class="arc">ARC</span></div>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="ru">RU</button><button type="button" data-lang="kk">KZ</button><button type="button" data-lang="en">EN</button>
+  </div>
+</header>
+<main>
+  <h1 data-t="title"></h1>
+  <p class="lead" data-t="lead"></p>
+
+  <section class="card" id="off" hidden>
+    <h2 data-t="offTitle"></h2>
+    <p data-t="offText"></p>
+  </section>
+
+  <form class="card" id="login" hidden autocomplete="off">
+    <h2><span class="num">1</span><span data-t="gameStep"></span></h2>
+    <p class="hint" data-t="gameHint"></p>
+    <div class="row">
+      <label><span data-t="gameUid"></span><input id="uid" inputmode="numeric" maxlength="9" required></label>
+      <label><span data-t="gameCode"></span><input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>
+    </div>
+    <button class="go" data-t="next"></button>
+  </form>
+
+  <section class="card who" id="who" hidden>
+    <div><small data-t="player"></small><b id="whoUid"></b></div>
+    <div><small data-t="balance"></small><b id="whoBal"></b></div>
+    <button type="button" class="link" id="out" data-t="change"></button>
+  </section>
+
+  <form class="card" id="pay" hidden autocomplete="off">
+    <h2><span class="num">2</span><span data-t="zStep"></span></h2>
+    <p class="hint" data-t="zHint"></p>
+    <div class="row">
+      <label><span data-t="zUid"></span><input id="zuid" maxlength="40" required></label>
+      <label><span data-t="zCode"></span><input id="zcode" maxlength="16" required></label>
+    </div>
+    <label><span data-t="amount"></span><input id="amount" type="number" inputmode="numeric" step="1" required></label>
+    <p class="sum"><output id="sum" for="amount"></output><small id="lim"></small></p>
+    <p class="warn" data-t="oneWay"></p>
+    <button class="go" id="send" data-t="send"></button>
+  </form>
+
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+  <section class="card" id="hist" hidden>
+    <h2 data-t="history"></h2>
+    <ul id="list"></ul>
+  </section>
+</main>
+<footer data-t="foot"></footer>
+<noscript>Для работы страницы нужен JavaScript.</noscript>
+<script src="/topup.js"></script>
+</body>
+</html>

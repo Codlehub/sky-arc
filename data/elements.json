@@ -1,0 +1,27 @@
+{
+  "mult": {"strong": 1.25, "weak": 0.8, "wetLightning": 1.15, "cap": 1.5},
+  "effects": {
+    "burn":    "Горение: до 3 стаков урона в секунду на 6 с; вода тушит.",
+    "wet":     "«Мокрый» на 4 с: следующая молния бьёт ещё ×1.15; тушит горение.",
+    "root":    "Корни: замедляют обычных врагов на 30% на 2 с (босса — коротко).",
+    "spark":   "По «мокрой» цели урон ещё ×1.15.",
+    "cleanse": "Главное оружие против тьмы.",
+    "corrupt": "Порча на 6 с.",
+    "curse":   "Проклятие: до 3 стаков, каждый +8% урона по цели (снижение защиты).",
+    "toxin":   "Токсин: до 3 стаков урона в секунду на 6 с."
+  },
+  "list": {
+    "fire":      {"name": "Огонь",        "color": "#ff6a2b", "strong": ["nature"],            "resisted": ["water"],           "effect": "burn"},
+    "water":     {"name": "Вода",         "color": "#3fa9ff", "strong": ["fire"],              "resisted": ["nature"],          "effect": "wet"},
+    "nature":    {"name": "Природа",      "color": "#59d14a", "strong": ["water", "lightning"],"resisted": ["fire"],            "effect": "root"},
+    "lightning": {"name": "Молния",       "color": "#ffe14a", "strong": ["water"],             "resisted": ["nature"],          "effect": "spark"},
+    "light":     {"name": "Свет",         "color": "#fff3b0", "strong": ["dark"],              "resisted": [],                  "effect": "cleanse"},
+    "dark":      {"name": "Тьма",         "color": "#8a5cff", "strong": ["light"],             "resisted": ["light"],           "effect": "corrupt"},
+    "fey":       {"name": "Фейский",      "color": "#ff8ad8", "strong": ["dragon"],            "resisted": ["demonic"],         "effect": null},
+    "demonic":   {"name": "Демонический", "color": "#d1243a", "strong": ["fey"],               "resisted": ["angelic"],         "effect": null},
+    "angelic":   {"name": "Ангельский",   "color": "#ffd76a", "strong": ["demonic"],           "resisted": ["dragon"],          "effect": null},
+    "dragon":    {"name": "Драконий",     "color": "#ff9d3b", "strong": ["angelic"],           "resisted": ["fey"],             "effect": null},
+    "curse":     {"name": "Проклятие",    "color": "#b05cff", "strong": [],                    "resisted": ["angelic", "light"],"effect": "curse"},
+    "toxin":     {"name": "Токсин",       "color": "#9be22d", "strong": [],                    "resisted": ["nature", "water"], "effect": "toxin"}
+  }
+}

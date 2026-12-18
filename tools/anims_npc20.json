@@ -1,0 +1,67 @@
+{
+ "npc_merchant": [
+  [
+   "idle_down",
+   "hf_20261120_idle",
+   0.0,
+   3.9,
+   8,
+   {
+    "loop": 1,
+    "anchor": "self"
+   }
+  ]
+ ],
+ "npc_smith": [
+  [
+   "idle_down",
+   "hf_20261120_idle",
+   0.0,
+   3.9,
+   8,
+   {
+    "loop": 1,
+    "anchor": "self"
+   }
+  ]
+ ],
+ "npc_mentor": [
+  [
+   "idle_down",
+   "hf_20261120_idle",
+   0.0,
+   3.9,
+   8,
+   {
+    "loop": 1,
+    "anchor": "self"
+   }
+  ]
+ ],
+ "npc_keeper": [
+  [
+   "idle_down",
+   "hf_20261120_idle",
+   0.0,
+   3.9,
+   8,
+   {
+    "loop": 1,
+    "anchor": "self"
+   }
+  ]
+ ],
+ "npc_grocer": [
+  [
+   "idle_down",
+   "hf_20261120_idle",
+   0.0,
+   3.9,
+   8,
+   {
+    "loop": 1,
+    "anchor": "self"
+   }
+  ]
+ ]
+}

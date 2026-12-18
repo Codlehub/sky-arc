@@ -1,0 +1,23 @@
+{
+  "name": "sky-arc-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sky Arc — Android-приложение (Capacitor) для Google Play. Веб-часть берётся из корня репозитория (../).",
+  "scripts": {
+    "build:web": "python ../tools/build_mobile.py ../dist/mobile --release",
+    "build:web:dev": "python ../tools/build_mobile.py ../dist/mobile",
+    "icons": "python tools/make_icons.py",
+    "sync": "npm run build:web && cap sync android",
+    "open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.0",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.0",
+    "@capgo/capacitor-social-login": "8.7.13",
+    "@capgo/native-purchases": "8.9.10"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.0"
+  }
+}

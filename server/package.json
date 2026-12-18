@@ -1,0 +1,14 @@
+{
+  "name": "skyarc-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sky Arc 2D: сервер кооператива, рекордов, облачного сохранения, проверки покупок и аналитики. Без зависимостей.",
+  "main": "coop_server.js",
+  "scripts": {
+    "start": "node coop_server.js",
+    "report": "node report.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

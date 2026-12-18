@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- фон игры (как theme-color в index.html) -->
+    <color name="sky_background">#241F52</color>
+</resources>

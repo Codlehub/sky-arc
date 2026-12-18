@@ -1,0 +1,20 @@
+# сборки и зависимости
+dist/
+node_modules/
+android-app/android/app/build/
+android-app/android/build/
+android-app/android/.gradle/
+android-app/android/app/src/main/assets/public/
+android-app/android/local.properties
+unity/Tests~/**/bin/
+unity/Tests~/**/obj/
+__pycache__/
+*.log
+
+# ключи и данные сервера — никогда в репозиторий
+server/data/
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
