@@ -274,6 +274,7 @@ public sealed partial class HubUi {
     // сначала спросить магазин (Google Play отвечает не сразу), потом выдать найденное
     if (P.Button("restore", T("Восстановить покупки"))) Payments.Refresh(() => {
       double zc = Game.RestorePurchases();
+      if (zc <= 0 && Game.SaveBad) { SaveAsk = true; return; }
       Say(zc > 0 ? T("Восстановлено: +") + Js.Str(zc) + " zC" : T("Нет покупок для восстановления"));
     });
     P.End();
@@ -314,7 +315,8 @@ public sealed partial class HubUi {
   void G1PayZPack(string sku) {
     Game.BuyPack(sku, (r) => {
       if (Tm != null) Tm.Event("purchase", new Newtonsoft.Json.Linq.JObject { ["sku"] = sku, ["status"] = r.Status, ["reason"] = r.Reason ?? "" });
-      if (r.Status == "ok") { Snd("rare"); Say(T("Зачислено: +") + Js.Str(r.Zc) + " zC"); }
+      if (r.Reason == "save") { Snd("hurt"); Say(T("Покупка не засчитана: игра не смогла её сохранить. zCoin придут, как только сохранение заработает.")); SaveAsk = true; }
+      else if (r.Status == "ok") { Snd("rare"); Say(T("Зачислено: +") + Js.Str(r.Zc) + " zC"); }
       else if (r.Status == "error" && r.Reason == "rejected") { Snd("hurt"); Say(T("Покупку не удалось подтвердить. Если деньги списались, Google Play вернёт их в течение 3 дней.")); }
       else if (r.Status == "error") { Snd("hurt"); Say(T("Покупка не прошла. Деньги не списаны.")); }
       else if (r.Status == "pending" && r.Reason == "verify") Say(T("Оплата прошла, проверяем покупку. zCoin придут, как только сервер ответит."));

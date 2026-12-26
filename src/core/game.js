@@ -33,7 +33,13 @@ SA.Game = (function () {
     // каждый заход — свежая копия сетки (барьеры и reach зависят от уровня)
     return new SA.NavGrid(this.D.nav[map]);
   };
-  P.save = function () { SA.Profile.save(this.profile, this.storage); };
+  // true — записано. Не записалось — интерфейс говорит об этом один раз, пока сохранение снова не заработает (saveBad).
+  P.save = function () {
+    const ok = SA.Profile.save(this.profile, this.storage);
+    if (ok) this.saveBad = false;
+    else if (!this.saveBad) { this.saveBad = true; if (this.ui.saveFailed) this.ui.saveFailed(); }
+    return ok;
+  };
 
   // NPC на нарисованной карте: опорная точка + смещение (в пикселях карты), на ближайшей достижимой клетке.
   function placeOnMap(nav, n) {
@@ -457,9 +463,12 @@ SA.Game = (function () {
       this.achT = 3;
       for (const a of SA.Profile.checkAchievements(this.profile)) if (this.ui.achievement) this.ui.achievement(a);
     }
-    for (const ev of w.events) this.handle(ev);
-    this.ui.onEvents(w.events);
-    w.events.length = 0;
+    // Ошибка в одном событии не мешает остальным, а очередь очищается всегда: иначе то же событие
+    // повторялось бы каждый кадр и игра зависала. Саму ошибку отдаём наверх (main.js её записывает, игра идёт дальше).
+    let fail = null;
+    for (const ev of w.events) { try { this.handle(ev); } catch (e) { fail = fail || e; } }
+    try { this.ui.onEvents(w.events); } finally { w.events.length = 0; }
+    if (fail) throw fail;
     this.saveTimer -= dt;
     if (this.saveTimer <= 0) { this.saveTimer = 30; this.save(); }
   };
@@ -501,22 +510,26 @@ SA.Game = (function () {
   };
 
   // Покупка zCoin: сначала выдача и сохранение, только потом заказ закрывается у магазина.
+  // Не сохранилось — начисление снимается, заказ остаётся открытым (его выдаст restorePurchases), результат null.
   P.deliverOrder = function (order) {
     const zc = SA.Profile.applyPurchase(this.profile, order);
-    this.save();
+    if (!this.save()) { if (zc) SA.Profile.undoPurchase(this.profile, order.orderId); return null; }
     SA.Payments.finish(order.orderId);
     return zc;
   };
   P.buyPack = function (sku) {
     return SA.Payments.purchase(sku).then((r) => {
-      if (r.status === 'ok') r.zc = this.deliverOrder(r);
+      if (r.status === 'ok') {
+        const zc = this.deliverOrder(r);
+        if (zc === null) { r.status = 'pending'; r.reason = 'save'; } else r.zc = zc;
+      }
       return r;
     });
   };
   // Покупки, оплаченные, но не выданные (например, игра закрылась в момент оплаты). Возвращает начисленные zCoin.
   P.restorePurchases = function () {
     let zc = 0;
-    for (const o of SA.Payments.pending()) zc += this.deliverOrder(o);
+    for (const o of SA.Payments.pending()) zc += this.deliverOrder(o) || 0;
     return zc;
   };
 
@@ -528,10 +541,11 @@ SA.Game = (function () {
       const w = this.world;
       if (this.D.weapons[opt.id] && w && w.kind === 'dungeon') w.dropLoot(w.player.x, w.player.y, 'item', opt.id, 1, opt.roll);
       else if (this.D.weapons[opt.id]) SA.Profile.addWeaponDrop(pr, opt.id, opt.roll, !!pr.runBackup, true);
+      else if (ev.first && SA.Profile.itemKind(opt.id) !== 'armor') SA.Profile.addKeptStack(pr, opt.id, opt.n || 1);   // награда первой победы — разовая, не сгорает
       else SA.Profile.addItem(pr, opt.id, opt.n || 1);
     }
     if (opt.kind === 'skill' && !pr.ownedSkills.includes(opt.id)) pr.ownedSkills.push(opt.id);
-    if (opt.coins) pr.coins += opt.coins;
+    if (opt.coins) { if (ev.first) SA.Profile.addKeptCoins(pr, opt.coins); else pr.coins += opt.coins; }
     if (ev.first) pr.firstRewards[L.id] = true;
     this.save();
   };

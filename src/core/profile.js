@@ -61,17 +61,46 @@ SA.Profile = (function () {
     return p;
   }
 
-  function load(storage) {
+  // Две последние копии: KEY — текущая, PREV — предыдущая. BAD — повреждённая запись: её не затираем, вдруг её удастся разобрать.
+  const PREV = KEY + '_prev', BAD = KEY + '_bad';
+  let note = '';   // чем кончилась загрузка: '' — обычная, 'restored' — взята предыдущая копия, 'lost' — обе копии не читаются
+  // null — записи нет; { p, raw } — прочитана; { raw } — повреждена.
+  function readSave(storage, key) {
+    let raw = null;
     try {
-      const raw = storage.get(KEY);
-      if (raw) {
-        const p = migrate(JSON.parse(raw));
-        // игру закрыли во время забега: действуют правила поражения (теряется только новое оружие забега)
-        if (p.runBackup) endRun(p, false);
-        return applyDev(p);
-      }
-    } catch (e) { console.warn('save load failed', e); }
-    return applyDev(fresh());
+      raw = storage.get(key);
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('save is not an object');
+      const p = migrate(o);
+      // игру закрыли во время забега: действуют правила поражения (теряется только новое оружие забега)
+      if (p.runBackup) endRun(p, false);
+      return { p, raw };
+    } catch (e) { console.warn('save load failed', e); return { p: null, raw }; }
+  }
+  function load(storage) {
+    note = '';
+    const a = readSave(storage, KEY);
+    if (a && a.p) return applyDev(a.p);
+    const b = readSave(storage, PREV);
+    if (!a && !b) return applyDev(fresh());
+    const bad = a ? a.raw : b.p ? null : b.raw;
+    if (bad) write(storage, BAD, bad);
+    note = b && b.p ? 'restored' : 'lost';
+    if (!a || a.raw) write(storage, KEY, b && b.p ? b.raw : '');   // испорченная запись не должна стать предыдущей копией
+    return applyDev(b && b.p ? b.p : fresh());
+  }
+  const loadNote = () => note;
+  // Записать и прочитать обратно: true — данные точно в хранилище (браузер и диск могут отказать молча).
+  function write(storage, key, text) {
+    try { storage.set(key, text); return (storage.get(key) || '') === text; } catch (e) { console.warn('save failed', key, e); return false; }
+  }
+  // Заменить текущее сохранение, прежнее становится предыдущей копией.
+  function put(storage, text) {
+    let cur = null;
+    try { cur = storage.get(KEY); } catch (e) { /* не читается — предыдущая копия остаётся */ }
+    if (cur && cur !== text) write(storage, PREV, cur);
+    return write(storage, KEY, text);
   }
   // Тестовый режим «бесконечные деньги»: кошелёк всегда полон.
   function applyDev(p) {
@@ -79,11 +108,15 @@ SA.Profile = (function () {
     if (p.settings && p.settings.devMoney) { if (p.coins < 9000000) p.coins = 9999999; if (p.zcoin < 9000000) p.zcoin = 9999999; }
     return p;
   }
+  // true — сохранение точно записано.
   function save(p, storage) {
+    const was = p.lastSaveAt;
     p.lastSaveAt = Date.now();
-    try { storage.set(KEY, JSON.stringify(p)); } catch (e) { console.warn('save failed', e); }
+    const ok = put(storage, JSON.stringify(p));
+    if (!ok) p.lastSaveAt = was;
+    return ok;
   }
-  function reset(storage) { storage.set(KEY, ''); return fresh(); }
+  function reset(storage) { for (const k of [PREV, BAD, KEY]) write(storage, k, ''); note = ''; return fresh(); }
 
   // ---------- предметы ----------
   function itemDef(id) {
@@ -120,6 +153,16 @@ SA.Profile = (function () {
     }
     return 0;
   }
+  // Разовая награда монетами: остаётся и после поражения — прибавляется и к сумме, до которой откатывает endRun.
+  function addKeptCoins(p, n) {
+    p.coins += n;
+    if (p.runBackup && p.runBackup.coins !== undefined) p.runBackup.coins += n;
+  }
+  // То же для складываемых предметов (жетоны, зелья).
+  function addKeptStack(p, id, n) {
+    p.stacks[id] = (p.stacks[id] || 0) + n;
+    if (p.runBackup && p.runBackup.stacks) p.runBackup.stacks[id] = (p.runBackup.stacks[id] || 0) + n;
+  }
   // Новые выполненные достижения: награда сразу на счёт; возвращает список полученных.
   function checkAchievements(p) {
     const got = [];
@@ -127,7 +170,7 @@ SA.Profile = (function () {
     for (const a of D.sys.achievements || []) {
       if (p.achieved[a.id] || achieveValue(p, a) < a.need) continue;
       p.achieved[a.id] = Date.now();
-      if (a.coins) p.coins += a.coins;
+      if (a.coins) addKeptCoins(p, a.coins);
       if (a.zcoin) p.zcoin += a.zcoin;
       got.push(a);
     }
@@ -484,6 +527,8 @@ SA.Profile = (function () {
     const s = plotState(p, i, now);
     if (!s.ripe) return { err: SA.T('Ещё не созрело') };
     const G = gardenOf(p), seed = G.plots[i].seed;
+    // таинственное семя может дать оружие или броню: нет места — урожай ждёт на грядке (проверка до розыгрыша, приз не перебрать)
+    if (seed === 'seed_mystic' && p.items.length >= INV_CAP) return { err: SA.T('Склад полон — продайте лишнее у торговца') };
     G.plots[i] = {};
     const out = [], floor = maxFloorUnlocked(p), give = (id, n) => { if (addItem(p, id, n)) out.push({ id, n }); };
     const mats = (f) => Object.keys(D.materials).filter((m) => D.materials[m].floor === f && !/heart|core|token/.test(m));
@@ -688,7 +733,7 @@ SA.Profile = (function () {
     if (z) p.zcoin -= h.price; else p.coins -= h.price;
     p.ownedHeroes.push(id);
     p.heroProg[id] = { level: 1, xp: 0 };
-    addItem(p, h.startWeapon, 1);
+    addInstance(p, h.startWeapon);   // и при полном складе: герой без оружия не приходит
     return null;
   }
 
@@ -824,6 +869,14 @@ SA.Profile = (function () {
     return zc;
   }
 
+  // Покупка не сохранилась: снять начисленное; заказ останется незакрытым и будет выдан позже.
+  function undoPurchase(p, orderId) {
+    const x = p.purchases.find((o) => o.orderId === orderId);
+    if (!x) return;
+    p.zcoin = Math.max(0, p.zcoin - x.zc);
+    p.purchases = p.purchases.filter((o) => o !== x);
+  }
+
   // ---------- питомцы ----------
   function petLevel(p, id) { return p.pets[id] ? p.pets[id].lvl : 0; }
   function petPower(p, id) {
@@ -894,7 +947,7 @@ SA.Profile = (function () {
   }
 
   return {
-    init, fresh, load, save, reset, migrate, applyDev, KEY, INV_CAP, MAX_LEVEL,
+    init, fresh, load, loadNote, save, put, reset, migrate, applyDev, KEY, PREV, BAD, INV_CAP, addKeptCoins, addKeptStack, undoPurchase, MAX_LEVEL,
     itemDef, itemKind, itemByUid, addItem, addInstance, addWeaponDrop, rollWeapon, count, take, archOf,
     weaponStats, armorDef, helmetDef, isHelmet, wear, heroStats, heroLevel, heroXp, setHeroLevel, xpNeed, addXP,
     setWeapon, setSkill, setActiveSet, skillIssue, hasSkill, runningSkill, equipped,

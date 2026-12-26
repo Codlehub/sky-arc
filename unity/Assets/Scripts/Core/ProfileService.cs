@@ -103,21 +103,48 @@ public static partial class ProfileService {
     foreach (var kv in src.Properties()) if (dst.Property(kv.Name) == null) dst[kv.Name] = kv.Value.DeepClone();
   }
 
-  public static ProfileData Load(IStorage storage) {
+  // Две последние копии: KEY — текущая, PREV — предыдущая. BAD — повреждённая запись: её не затираем, вдруг её удастся разобрать.
+  public const string PREV = KEY + "_prev", BAD = KEY + "_bad";
+  // Чем кончилась загрузка: "" — обычная, "restored" — взята предыдущая копия, "lost" — обе копии не читаются.
+  public static string LoadNote = "";
+  sealed class SaveRead { public ProfileData P; public string Raw; }   // P == null — запись повреждена
+  // null — записи нет.
+  static SaveRead ReadSave(IStorage storage, string key) {
+    string raw = null;
     try {
-      string raw = storage.Get(KEY);
-      if (!string.IsNullOrEmpty(raw)) {
-        var p = Migrate(ParseSave(raw));
-        // игру закрыли во время забега: действуют правила поражения (теряется только новое оружие забега)
-        if (p.RunBackup != null) EndRun(p, false);
-        return ApplyDev(p);
-      }
-    } catch (Exception e) { U.Warn("save load failed: " + e); }
-    return ApplyDev(Fresh());
+      raw = storage.Get(key);
+      if (string.IsNullOrEmpty(raw)) return null;
+      var p = Migrate(ParseSave(raw));
+      // игру закрыли во время забега: действуют правила поражения (теряется только новое оружие забега)
+      if (p.RunBackup != null) EndRun(p, false);
+      return new SaveRead { P = p, Raw = raw };
+    } catch (Exception e) { U.Warn("save load failed: " + e); return new SaveRead { Raw = raw }; }
   }
-  // JSON.parse сохранения: текст после значения — ошибка. Значение-не-объект (null, число, строка) в JS доходит до migrate
-  // и падает уже после fresh() — здесь так же, чтобы счётчик uid и ГСЧ шли одинаково. (Массив в JS мигрирует в непригодный
-  // профиль-массив; здесь это тоже ошибка загрузки.)
+  public static ProfileData Load(IStorage storage) {
+    LoadNote = "";
+    var a = ReadSave(storage, KEY);
+    if (a != null && a.P != null) return ApplyDev(a.P);
+    var b = ReadSave(storage, PREV);
+    if (a == null && b == null) return ApplyDev(Fresh());
+    bool ok = b != null && b.P != null;
+    string bad = a != null ? a.Raw : ok ? null : b.Raw;
+    if (!string.IsNullOrEmpty(bad)) Write(storage, BAD, bad);
+    LoadNote = ok ? "restored" : "lost";
+    if (a == null || !string.IsNullOrEmpty(a.Raw)) Write(storage, KEY, ok ? b.Raw : "");   // испорченная запись не должна стать предыдущей копией
+    return ApplyDev(ok ? b.P : Fresh());
+  }
+  // Записать и прочитать обратно: true — данные точно в хранилище (диск может отказать молча).
+  static bool Write(IStorage storage, string key, string text) {
+    try { storage.Set(key, text); return (storage.Get(key) ?? "") == text; } catch (Exception e) { U.Warn("save failed: " + key + " " + e); return false; }
+  }
+  // Заменить текущее сохранение, прежнее становится предыдущей копией.
+  public static bool Put(IStorage storage, string text) {
+    string cur = null;
+    try { cur = storage.Get(KEY); } catch (Exception) { /* не читается — предыдущая копия остаётся */ }
+    if (!string.IsNullOrEmpty(cur) && cur != text) Write(storage, PREV, cur);
+    return Write(storage, KEY, text);
+  }
+  // JSON.parse сохранения: текст после значения и значение-не-объект (null, число, строка, массив) — ошибка, как в profile.js.
   static JObject ParseSave(string raw) {
     JToken t;
     using (var r = new JsonTextReader(new StringReader(raw)) { DateParseHandling = DateParseHandling.None }) {
@@ -125,7 +152,7 @@ public static partial class ProfileService {
       while (r.Read()) if (r.TokenType != JsonToken.Comment) throw new JsonReaderException("save: лишний текст после JSON");
     }
     var o = t as JObject;
-    if (o == null) { Fresh(); throw new InvalidOperationException("save: не объект"); }
+    if (o == null) { throw new InvalidOperationException("save: не объект"); }
     return o;
   }
   // Тестовый режим «бесконечные деньги»: кошелёк всегда полон.
@@ -134,11 +161,16 @@ public static partial class ProfileService {
     if (p.Settings != null && p.Settings.DevMoney) { if (p.Coins < 9000000) p.Coins = 9999999; if (p.Zcoin < 9000000) p.Zcoin = 9999999; }
     return p;
   }
-  public static void Save(ProfileData p, IStorage storage) {
+  // true — сохранение точно записано.
+  public static bool Save(ProfileData p, IStorage storage) {
+    var was = p.LastSaveAt;
     p.LastSaveAt = U.NowMs();
-    try { storage.Set(KEY, p.ToJson()); } catch (Exception e) { U.Warn("save failed: " + e); }
+    bool ok = false;
+    try { ok = Put(storage, p.ToJson()); } catch (Exception e) { U.Warn("save failed: " + e); }
+    if (!ok) p.LastSaveAt = was;
+    return ok;
   }
-  public static ProfileData Reset(IStorage storage) { storage.Set(KEY, ""); return Fresh(); }
+  public static ProfileData Reset(IStorage storage) { foreach (var k in new[] { PREV, BAD, KEY }) Write(storage, k, ""); LoadNote = ""; return Fresh(); }
 
   // ---------- предметы ----------
   public static ItemDef ItemDefOf(string id) {
@@ -176,6 +208,16 @@ public static partial class ProfileService {
     }
     return 0;
   }
+  // Разовая награда монетами: остаётся и после поражения — прибавляется и к сумме, до которой откатывает EndRun.
+  public static void AddKeptCoins(ProfileData p, double n) {
+    p.Coins += n;
+    if (p.RunBackup != null && p.RunBackup.HasCoins) p.RunBackup.Coins += n;
+  }
+  // То же для складываемых предметов (жетоны, зелья).
+  public static void AddKeptStack(ProfileData p, string id, double n) {
+    p.Stacks[id] = U.Or(p.Stacks[id], 0) + n;
+    if (p.RunBackup != null && p.RunBackup.Stacks != null) p.RunBackup.Stacks[id] = U.Or(p.RunBackup.Stacks[id], 0) + n;
+  }
   // Новые выполненные достижения: награда сразу на счёт; возвращает список полученных.
   public static List<AchievementDef> CheckAchievements(ProfileData p) {
     var got = new List<AchievementDef>();
@@ -184,7 +226,7 @@ public static partial class ProfileService {
     foreach (var a in D.Sys.Achievements) {
       if (U.Truthy(p.Achieved[a.Id]) || AchieveValue(p, a) < a.Need) continue;
       p.Achieved[a.Id] = U.NowMs();
-      if (U.Truthy(a.Coins)) p.Coins += a.Coins;
+      if (U.Truthy(a.Coins)) AddKeptCoins(p, a.Coins);
       if (U.Truthy(a.Zcoin)) p.Zcoin += a.Zcoin;
       got.Add(a);
     }
@@ -576,6 +618,8 @@ public static partial class ProfileService {
     var s = PlotState(p, i, now);
     if (!s.Ripe) return new HarvestResult { Err = T("Ещё не созрело") };
     var G = GardenOf(p); string seed = G.Plots[i].Seed;
+    // таинственное семя может дать оружие или броню: нет места — урожай ждёт на грядке (проверка до розыгрыша, приз не перебрать)
+    if (seed == "seed_mystic" && p.Items.Count >= INV_CAP) return new HarvestResult { Err = T("Склад полон — продайте лишнее у торговца") };
     G.Plots[i] = new PlotData();
     var o = new List<HarvestItem>(); double floor = MaxFloorUnlocked(p);
     Action<string, double> give = (id, n) => { if (AddItem(p, id, n)) o.Add(new HarvestItem { Id = id, N = n }); };
@@ -826,7 +870,7 @@ public static partial class ProfileService {
     if (z) p.Zcoin -= h.Price; else p.Coins -= h.Price;
     p.OwnedHeroes.Add(id);
     p.HeroProg[id] = new HeroProgress { Level = 1, Xp = 0 };
-    AddItem(p, h.StartWeapon, 1);
+    AddInstance(p, h.StartWeapon);   // и при полном складе: герой без оружия не приходит
     return null;
   }
 
@@ -966,6 +1010,14 @@ public static partial class ProfileService {
     p.Purchases.Insert(0, new PurchaseRecord { OrderId = order.OrderId, Sku = order.Sku, Zc = zc, T = U.NowMs() });
     if (p.Purchases.Count > 1000) p.Purchases.RemoveRange(1000, p.Purchases.Count - 1000);
     return zc;
+  }
+
+  // Покупка не сохранилась: снять начисленное; заказ останется незакрытым и будет выдан позже.
+  public static void UndoPurchase(ProfileData p, string orderId) {
+    var x = p.Purchases.Find((o) => o.OrderId == orderId);
+    if (x == null) return;
+    p.Zcoin = Math.Max(0, p.Zcoin - x.Zc);
+    p.Purchases.Remove(x);
   }
 
   // ---------- питомцы ----------

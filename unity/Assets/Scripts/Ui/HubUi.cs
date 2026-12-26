@@ -26,6 +26,7 @@ public sealed partial class HubUi {
   public string Open;                            // имя открытого окна или null
   public Body Obj;                               // NPC или станция, у которой открыто окно
   public Action OnClosed;
+  public bool SaveAsk;                           // покупка не сохранилась: игра закроет магазин и покажет окно «Не удалось сохранить»
 
   public HubUi(Kit kit) {
     K = kit;

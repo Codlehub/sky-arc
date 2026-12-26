@@ -79,7 +79,8 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
     UiIcons.Init(D);
     StartCoroutine(UnityHost.Warm(Assets.PreloadList()));   // картинки — в фоне, пока игрок на заставке
     Assets.OnRelease = UnityHost.Release;
-    game = new Game(D, storage, this);
+    game = new Game(D, storage, this) { OnSaveFailed = () => { saveNote = true; hud.Toast(T("Не удалось сохранить")); } };
+    loadNote = ProfileService.LoadNote;
     hubUi = new HubUi(kit) { Game = game, D = D, Win = win, Toast = (t) => hud.Toast(t), Sound = (n) => audio.Play(n),
       SetVolume = (v) => audio.SetVolume((float)v), SetMusic = (v) => audio.SetMusicVolume((float)v), OnClosed = OnWindowClosed };
     hubUi.LangBusy = () => (game.World != null && game.World.Kind == "dungeon") || (game.Coop != null && game.Coop.Role != null);
@@ -89,7 +90,12 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
       var lay = ex["layout"] as Newtonsoft.Json.Linq.JObject; if (lay == null) { lay = new Newtonsoft.Json.Linq.JObject(); ex["layout"] = lay; }
       hud.BeginEdit(lay);
     };
-    hubUi.OnLanguage = (l) => { I18n.Lang = l; game.Save(); resumeLang = !title; UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex); };
+    // Смена языка перезапускает сцену: сначала сохранить. На заставке терять нечего.
+    hubUi.OnLanguage = (l) => {
+      Action go = () => { I18n.Lang = l; resumeLang = !title; UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex); };
+      if (game.Save() || title) { go(); return; }
+      hubUi.Close(); ShowSaveFail(null, go, go, T("Продолжить без сохранения"));
+    };
     hubUi.OnSettingsBack = () => { if (world != null && world.Kind == "dungeon") OpenPause(); };
     hubUi.CopyText = (t) => GUIUtility.systemCopyBuffer = t;
     hubUi.PasteText = () => GUIUtility.systemCopyBuffer;
@@ -120,7 +126,9 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
     cloud = new Cloud(storage, http, api, () => game.Profile) { Online = online };
     wallet = new SharedWallet(storage, http, api, () => game.Profile, () => cloud.Creds());
     // присланное сохранение — в хранилище и перезапуск сцены; SaveBlocked — чтобы прежнее его не затёрло
-    cloud.ApplySave = (json) => { game.SaveBlocked = true; wallet.Adopt(); storage.Set(ProfileService.KEY, json); UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex); };
+    cloud.ApplySave = (json) => {
+      if (!ProfileService.Put(storage, json)) { saveNote = true; hud.Toast(T("Не удалось сохранить")); return; }   // не записалось — остаёмся на прежнем
+      game.SaveBlocked = true; wallet.Adopt(); UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex); };
     tm = new Telemetry(storage, http, api, D.Sys.Telemetry.Enabled, D.Sys.Telemetry.OptIn, Application.version, android ? "android" : "unity") { Online = online };
     var os = System.Text.RegularExpressions.Regex.Match(SystemInfo.operatingSystem ?? "", @"Android OS (\d+)|Windows|Mac OS");
     tm.Env = os.Groups[1].Success ? "Android " + os.Groups[1].Value : os.Value;
@@ -166,6 +174,42 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
     tm.Event("level_start", p);
   }
 
+  // ---------- сохранение не записалось или повреждено (ui.js: saveFailed, panelSaveFail, panelLoadNote) ----------
+  bool saveNote; string loadNote = "";
+  // back — куда вернуться; leave — продолжить начатое без сохранения, leaveText — подпись; done — повторная попытка удалась (null — back).
+  void ShowSaveFail(Action back = null, Action done = null, Action leave = null, string leaveText = null) {
+    saveNote = false; Pause(true);
+    var labels = new List<string> { T("Повторить") }; var kinds = new List<string> { "go" };
+    if (leave != null) { labels.Add(leaveText); kinds.Add("danger"); }
+    labels.Add(T("Вернуться в игру")); kinds.Add("tan");
+    win.ShowNote(new NoteModel { Title = T("Не удалось сохранить"), Labels = labels.ToArray(), Kinds = kinds.ToArray(),
+      Text = T("Прогресс не записан на это устройство. Освободите место и нажмите «Повторить». Если закрыть игру сейчас, пропадёт всё после последнего сохранения."),
+      OnPick = (i) => {
+        if (i == 0) {
+          if (!game.Save()) { audio.Play("hurt"); hud.Toast(T("Не удалось сохранить")); ShowSaveFail(back, done, leave, leaveText); return; }
+          audio.Play("coin"); hud.Toast(T("Игра сохранена"));
+          double zc = game.RestorePurchases();   // покупки, ждавшие сохранения
+          if (zc > 0) hud.Toast(T("Зачислено: +") + Js.Str(zc) + " zC");
+          var f = done ?? back; if (f != null) f();
+        } else if (i == 1 && leave != null) leave();
+        else if (back != null) back();
+      } });
+  }
+  static string LoadNoteTitle(string n) { return n == "restored" ? T("Сохранение восстановлено") : T("Сохранение повреждено"); }
+  static string LoadNoteText(string n) {
+    return n == "restored" ? T("Последнее сохранение оказалось повреждено, поэтому загружена предыдущая копия. Могли пропасть последние минуты игры.")
+      : T("Обе копии сохранения не читаются, поэтому игра начата заново. Повреждённая запись не удалена и осталась на устройстве.");
+  }
+  // Каждый кадр игры: окна о сохранении ждут, пока закроется другое окно.
+  void SaveNotes() {
+    if (hubUi.SaveAsk) { hubUi.SaveAsk = false; hubUi.Close(); ShowSaveFail(() => { if (hubUi.OpenPanel("zshop", null)) Pause(true); }); return; }
+    if (win.Open != null || hubUi.Open != null || hud.Editing) return;
+    if (loadNote != "") {
+      string n = loadNote; loadNote = ""; Pause(true);
+      win.ShowNote(new NoteModel { Title = LoadNoteTitle(n), Text = LoadNoteText(n), Labels = new[] { T("Понятно") }, Kinds = new[] { "go" }, OnPick = (i) => { } });
+    } else if (saveNote) ShowSaveFail();
+  }
+
   // ---------- кадр ----------
   protected override void Update() {
     base.Update();
@@ -207,6 +251,7 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
 
     // мир: окна ставят на паузу, ввод с HUD и клавиатуры
     world = game.World;
+    SaveNotes();
     var hs = BuildHud();
     // HUD и окна: сначала решаем, кому достались нажатия (окно сверху важнее), потом рисуем мир и поверх — интерфейс
     var inp = new GameInput();
@@ -234,7 +279,8 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
       var keep = new List<Ptr>(kit.Ptrs); kit.Ptrs.Clear();
       hi = Bench.SkipHud ? new HudInput() : hud.Frame(hs, dt);                  // HUD виден, но нажатия забирает окно
       kit.Ptrs.AddRange(keep);
-      if (hubUi.Open != null) hubUi.Frame();
+      // ошибка внутри окна закрывает его: иначе она повторялась бы каждый кадр и игра зависала
+      if (hubUi.Open != null) try { hubUi.Frame(); } catch (Exception e) { Debug.LogException(e); hubUi.Close(); }
       if (win.Open != null) win.Frame();
     } else {
       hi = Bench.SkipHud ? new HudInput() : hud.Frame(hs, dt);
@@ -247,7 +293,8 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
     if (bench != null) bench.Mark(2);
     if (BotInput != null && win.Open == null) inp = BotInput;
     // как в веб-версии: игра обновляется каждый кадр, а открытое окно ставит мир на паузу (world.Paused)
-    if (world != null) game.Update(dt, win.Open == null && hubUi.Open == null ? inp : new GameInput());
+    // ошибка в кадре не останавливает игру (main.js: loop)
+    if (world != null) try { game.Update(dt, win.Open == null && hubUi.Open == null ? inp : new GameInput()); } catch (Exception e) { Debug.LogException(e); }
     if (bench != null) bench.Mark(3);
     EndFrame();
     if (bench != null) bench.Mark(4);
@@ -351,7 +398,7 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
       g.DrawImage(c, x - w / 2, y, w, h); g.Restore(); g.GlobalAlpha = 1;
     }
     if (cat != null && cat.Width > 0) {
-      double ch = tall ? Math.Min(H * 0.52, W * 1.3) : Math.Min(H * 0.82, W * 0.6), cw = ch * cat.Width / cat.Height;
+      double ch = tall ? Math.Min(H * 0.5, W * 1.25) : Math.Min(H * 0.68, W * 0.5), cw = ch * cat.Width / cat.Height;
       double cx = W * 0.5, bs = tall ? H * 0.74 : H, br = Math.Sin(t * 1.9);
       g.Save(); g.Translate(cx, bs); g.Scale(1 - 0.004 * br, 1 + 0.008 * br);
       g.DrawImage(cat, -cw / 2, -ch, cw, ch);
@@ -403,95 +450,190 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
     g.FillStyle = vg; g.FillRect(0, 0, W, H);
   }
 
-  // Главная страница входа: меню сверху, название по центру, большое «ИГРАТЬ» внизу, слева — «Об игре»,
-  // справа — прогресс и «Выйти из игры». «Об игре» и «Управление» — окном поверх заставки.
+  // Главная страница входа — как в веб-версии (screens.js, ux.css #title.arc2): меню и языки сверху, название по центру,
+  // большое «ИГРАТЬ» внизу, слева — «Новая игра» или «Об игре», справа — прогресс и «Выйти из игры».
+  // «Об игре», «Настройки», «Управление» и вопрос «Новая игра» — окном поверх заставки; пока оно открыто, кнопки под ним не нажимаются.
+  const string TITLE_VERSION = "v3.6";   // VERSION в screens.js
+  static readonly string[][] TitleLangs = { new[] { "ru", "RU" }, new[] { "en", "EN" }, new[] { "kk", "KZ" } };
   string titlePage;
-  bool TitleNav(string key, string label, double x, double y, bool on, out double w) {
-    string f = kit.Hand(13, 800); w = kit.Measure(label, f) + 6;
-    var b = new Box(x - 3, y - 14, w, 30);
-    kit.Label(label, x, y, f, on ? "#ff9a6b" : "#e9dde6", "left", "middle", "#000000", 2);
-    if (on) kit.Rect(new Box(x + w * 0.1, y + 12, w * 0.8 - 6, 2), "#ff6b4a");
-    return kit.Click(key, b);
+  static double Clamp(double lo, double v, double hi) { return Math.Max(lo, Math.Min(hi, v)); }
+  // Текст с межбуквенным расстоянием sp (letter-spacing); align: left, center, right. Возвращает ширину.
+  double TitleSpaced(string text, double x, double y, string font, double sp, string color, string align, string shadow = null, double sd = 1) {
+    double w = TitleWidth(text, font, sp);
+    double cx = align == "center" ? x - w / 2 : align == "right" ? x - w : x;
+    if (shadow != null) TitleGlyphs(text, cx + sd, y + sd, font, sp, shadow);
+    TitleGlyphs(text, cx, y, font, sp, color);
+    return w;
   }
-  bool TitleSide(string key, Box b, string label, bool gold) {
-    bool hit = kit.Click(key, b);
+  double TitleWidth(string text, string font, double sp) {
+    double w = 0; foreach (char c in text) w += kit.Measure(c.ToString(), font) + sp;
+    return Math.Max(0, w - sp);
+  }
+  void TitleGlyphs(string text, double x, double y, string font, double sp, string color) {
+    foreach (char c in text) { string s = c.ToString(); kit.Label(s, x, y, font, color, "left", "middle"); x += kit.Measure(s, font) + sp; }
+  }
+  // Логотип SKY ARC с пиксельной обводкой и розовой тенью (.tl-sky, .tl-arc); x — левый край, возвращает ширину.
+  double TitleLogo(double x, double y, double px, double sp, bool draw) {
+    string f = kit.Pix(px / kit.Fs);
+    double sky = TitleWidth("SKY", f, sp), arc = TitleWidth("ARC", f, sp), gap = px * 0.55;
+    if (!draw) return sky + gap + arc;
+    double e = px * 0.06;
+    for (int i = 0; i < 2; i++) {
+      string s = i == 0 ? "SKY" : "ARC"; double lx = i == 0 ? x : x + sky + gap;
+      TitleGlyphs(s, lx + px * 0.1, y + px * 0.2, f, sp, "#3b1f4a");
+      TitleGlyphs(s, lx + px * 0.1, y + px * 0.14, f, sp, "#c05a6a");
+      TitleGlyphs(s, lx + e, y, f, sp, "#3b1f4a"); TitleGlyphs(s, lx - e, y, f, sp, "#3b1f4a");
+      TitleGlyphs(s, lx, y + e, f, sp, "#3b1f4a"); TitleGlyphs(s, lx, y - e, f, sp, "#3b1f4a");
+      TitleGlyphs(s, lx, y, f, sp, i == 0 ? "#fff3d6" : "#7fd6ff");
+    }
+    return sky + gap + arc;
+  }
+  bool TitleNav(string key, string label, double x, double y, double size, bool on, out double w) {
+    string f = kit.Hand(size, 800); double sp = size * kit.Fs * 0.08;
+    w = TitleWidth(label, f, sp);
+    TitleSpaced(label, x, y, f, sp, on ? "#ff9a6b" : "#e9dde6", "left", "#000000", 1);
+    if (on) kit.Rect(new Box(x + w * 0.1, y + 13, w * 0.8, 2), "#ff6b4a");
+    return kit.Click(key, new Box(x - 4, y - 15, w + 8, 30));
+  }
+  bool TitleSide(string key, Box b, string label, bool gold, double size = 17) {
+    bool hit = titlePage == null && kit.Click(key, b);
     kit.Rect(b, "rgba(10,6,14,0.62)"); kit.Border(b, 2, gold ? "#f2b84b" : "rgba(255,255,255,0.55)");
-    kit.Label(label, b.Cx, b.Cy, kit.Hand(17, 700), "#f3eaf0", "center", "middle", "#000000", 2);
+    kit.Label(label, b.Cx, b.Cy, kit.Hand(size, 700), "#f3eaf0", "center", "middle", "#000000", 1);
     return hit;
   }
+  void TitleStart() {
+    var st = game.Profile.Settings;
+    title = false; titlePage = null;
+    audio.SetVolume((float)st.Sound); audio.SetMusicVolume((float)st.Music); audio.Play("start");
+    game.StartHub();
+  }
   void TitleFrame(Ctx g, double dt) {
-    double t = clock; bool tall = Vh > Vw;
+    double t = clock; bool tall = Vh > Vw, low = !tall && Vh <= 460;   // low — низкий экран (@media max-height: 460px)
     TitleScene(g, t);
+    if (loadNote != "" && titlePage == null) { titlePage = loadNote; loadNote = ""; }
     kit.Begin(g, Vw, Vh, Dpr, Extra("textScale", 1.15));
     var pr = game.Profile; var hero = D.Heroes[pr.ActiveHero] ?? D.Heroes["hunter"];
     bool has = pr.LastSaveAt > 0 && (pr.Stats.Runs > 0 || ProfileService.HeroLevel(pr) > 1 || pr.Coins > 0 || pr.OwnedHeroes.Count > 1);
     // меню сверху
-    kit.Rect(new Box(0, 0, Vw, 54), "rgba(8,4,10,0.55)");
-    double nx = 18;
-    if (!tall) { kit.Label("SKY", nx, 27, kit.Pix(16), "#fff3d6", "left", "middle", "#3b1f4a", 3); kit.Label("ARC", nx + 16 * 4.2, 27, kit.Pix(16), "#7fd6ff", "left", "middle", "#3b1f4a", 3); nx += 16 * 8 + 24; }
-    double w;
-    if (TitleNav("t_home", T("ГЛАВНАЯ"), nx, 27, titlePage == null, out w)) titlePage = null; nx += w + 18;
-    if (TitleNav("t_about", T("ОБ ИГРЕ"), nx, 27, titlePage == "about", out w)) titlePage = "about"; nx += w + 18;
-    if (TitleNav("t_help", T("УПРАВЛЕНИЕ"), nx, 27, titlePage == "help", out w)) titlePage = "help";
+    double pad = Clamp(14, Vw * 0.024, 34), top = low ? 21 : 27, w;
+    var shade = g.CreateLinearGradient(0, 0, 0, top * 2); shade.AddColorStop(0, "rgba(8,4,10,0.75)"); shade.AddColorStop(1, "rgba(8,4,10,0)");
+    g.FillStyle = shade; g.FillRect(0, 0, Vw, top * 2);
+    double nx = pad, gap = Clamp(6, Vw * 0.014, 22), ns = low ? 11 : 13;
+    if (!tall) nx += TitleLogo(nx, top, Clamp(13, Vw * 0.016, 18), 0, true) + Clamp(10, Vw * 0.02, 28);
+    if (TitleNav("t_home", T("ГЛАВНАЯ"), nx, top, ns, titlePage == null, out w)) titlePage = null; nx += w + gap;
+    if (TitleNav("t_about", T("ОБ ИГРЕ"), nx, top, ns, titlePage == "about", out w)) titlePage = "about"; nx += w + gap;
+    if (TitleNav("t_opt", T("НАСТРОЙКИ"), nx, top, ns, titlePage == "opt", out w)) titlePage = "opt"; nx += w + gap;
+    if (TitleNav("t_help", T("УПРАВЛЕНИЕ"), nx, top, ns, titlePage == "help", out w)) titlePage = "help";
+    // языки справа; на узком экране — строкой ниже
+    double fx = Vw - pad - 38 * 3 - 12, fy = tall ? top * 2 + 2 : top - 15;
+    for (int i = 0; i < TitleLangs.Length; i++) {
+      var fb = new Box(fx + i * 44, fy, 38, 30); bool on = I18n.Lang == TitleLangs[i][0];
+      kit.Rect(fb, on ? "rgba(255,107,74,0.28)" : "rgba(255,255,255,0.08)"); kit.Border(fb, 1, on ? "#ff8a6b" : "rgba(255,255,255,0.25)");
+      kit.Label(TitleLangs[i][1], fb.Cx, fb.Cy, kit.Hand(12, 800), "#ffffff", "center", "middle");
+      if (kit.Click("t_lang_" + TitleLangs[i][0], fb) && !on) { kit.End(); hubUi.PickLang(TitleLangs[i][0]); return; }
+    }
     // название по центру
-    string line = has ? T("ЭТАЖ ") + Js.Str(ProfileService.MaxFloorUnlocked(pr)) + " · " + hero.Name.ToUpperInvariant() + " · " + T("УР. ") + Js.Str(ProfileService.HeroLevel(pr)) : T("НОВОЕ ПРИКЛЮЧЕНИЕ · 5 ЭТАЖЕЙ · 25 БОССОВ");
-    double cy = Vh * (tall ? 0.13 : 0.16), ls = Math.Min(tall ? Vw * 0.11 : Vw * 0.062, 80);
-    kit.Label(line, Vw / 2, cy, kit.Hand(14, 700), "#c8b9c6", "center", "middle", "#000000", 2);
-    double tw = ls * 7.6;
-    kit.Label("SKY", Vw / 2 - tw / 2, cy + ls * 0.95, kit.Pix(ls), "#fff3d6", "left", "middle", "#3b1f4a", Math.Max(4, ls * 0.14));
-    kit.Label("ARC", Vw / 2 - tw / 2 + ls * 4.2, cy + ls * 0.95, kit.Pix(ls), "#7fd6ff", "left", "middle", "#3b1f4a", Math.Max(4, ls * 0.14));
-    kit.Label(T("ХРОНИКИ ПАРЯЩЕЙ АРКИ"), Vw / 2, cy + ls * 1.85, kit.Hand(15, 800), "#ffd9c9", "center", "middle", "#000000", 2);
-    double bw = tall ? Math.Min(300, Vw * 0.8) : Math.Min(300, Vw * 0.22), bh = 46, by = Vh * (tall ? 0.86 : 0.86) - bh;
+    double fs = kit.Fs, cy = tall ? Vh * 0.12 : low ? Vh * 0.13 : Math.Max(Vh * 0.095, top * 2);
+    if (!low) {
+      string line = has ? T("ЭТАЖ ") + Js.Str(ProfileService.MaxFloorUnlocked(pr)) + " · " + hero.Name.ToUpperInvariant() + " · " + T("УР. ") + Js.Str(ProfileService.HeroLevel(pr)) : T("НОВОЕ ПРИКЛЮЧЕНИЕ · 5 ЭТАЖЕЙ · 25 БОССОВ");
+      TitleSpaced(line, Vw / 2, cy + 9 * fs, kit.Hand(14, 700), tall ? 0 : 14 * fs * 0.14, "#c8b9c6", "center", "#000000", 1);
+      cy += 18 * fs;
+    }
+    double ls = low ? Clamp(24, Vh * 0.09, 44) : Clamp(30, Vw * 0.052, 70), lsp = ls * 0.06;
+    cy += ls * 0.12;
+    TitleLogo(Vw / 2 - TitleLogo(0, 0, ls, lsp, false) / 2, cy + ls / 2, ls, lsp, true);
+    double ss = low ? 10 : 15;
+    TitleSpaced(T("ХРОНИКИ ПАРЯЩЕЙ АРКИ"), Vw / 2, cy + ls + ss * fs * 1.15, kit.Hand(ss, 800), tall ? ss * 0.1 : ss * fs * (low ? 0.22 : 0.32), "#ffd9c9", "center", "#000000", 1);
     // первый запуск с сервером: войти через Google или играть гостем
     if (auth.Available && !auth.Chosen) {
       double gx = Vw / 2 - 160;
-      if (kit.Button("google", new Box(gx, Vh * 0.68, 320, 50), T("Войти через Google"), "go", auth.Busy, 20)) auth.SignIn((ok, text, applied) => titleNote = ok ? "" : text);
+      if (kit.Button("google", new Box(gx, Vh * 0.68, 320, 50), T("Войти через Google"), "go", auth.Busy || titlePage != null, 20)) auth.SignIn((ok, text, applied) => titleNote = ok ? "" : text);
       if (TitleSide("guest", new Box(gx, Vh * 0.68 + 62, 320, 44), T("Играть как гость"), false)) auth.Guest();
       if (!string.IsNullOrEmpty(titleNote)) kit.Label(titleNote, Vw / 2, Vh * 0.68 + 124, kit.Hand(15, 600), "#ffd0a0", "center", "middle", "#3b1f4a", 3);
       TitlePageDraw();
       kit.End();
       return;
     }
-    // слева — «Об игре» или «Новая игра» нет: прогресс сбрасывается в настройках; справа — прогресс и выход
-    if (tall) {
-      if (TitleSide("t_about2", new Box(Vw / 2 - bw / 2, Vh * 0.86, bw, bh), T("Об игре"), false)) titlePage = "about";
-      if (TitleSide("exit", new Box(Vw / 2 - bw / 2, Vh * 0.86 + bh + 10, bw, bh), T("Выйти из игры"), true)) { ExitGame(); return; }
-    } else {
-      if (TitleSide("t_about2", new Box(Vw * 0.05, by, bw, bh), T("Об игре"), false)) titlePage = "about";
-      double rx = Vw * 0.95 - bw;
-      kit.Label(T("Ваш прогресс"), rx, by - 52, kit.Hand(15, 600), "#e9dde6", "left", "middle", "#000000", 2);
-      kit.Label("◉ " + Js.Str(pr.Coins), rx, by - 24, kit.Hand(24, 800), "#ffffff", "left", "middle", "#000000", 2);
-      if (TitleSide("exit", new Box(rx, by, bw, bh), T("Выйти из игры"), true)) { ExitGame(); return; }
+    // слева — «Новая игра» (есть прогресс) или «Об игре», справа — прогресс и выход
+    double size = low ? 14 : 17, bw = tall ? Math.Min(300, Vw * 0.42) : Clamp(150, Vw * 0.17, 270), bh = Math.Round(size * fs * 2.1 + 6);
+    double side = Clamp(14, Vw * 0.04, 80), by = Vh * 0.93 - bh, lx = tall ? Vw / 2 - bw - 6 : side, rx = tall ? Vw / 2 + 6 : Vw - side - bw;
+    if (has) { if (TitleSide("t_new", new Box(lx, by, bw, bh), T("Новая игра"), false, size)) titlePage = "new"; }
+    else if (TitleSide("t_about2", new Box(lx, by, bw, bh), T("Об игре"), false, size)) titlePage = "about";
+    if (!tall) {
+      double vs = low ? 19 : 22, vy = by - (low ? 2 : 6) - vs * fs * 0.6, x = rx + bw;
+      if (pr.Zcoin > 0) { string z = "zC " + Js.Str(pr.Zcoin), zf = kit.Hand(vs * 0.6, 800); kit.Label(z, x, vy, zf, "#c79bff", "right", "middle", "#000000", 1); x -= kit.Measure(z, zf) + 8; }
+      string cs = Js.Str(pr.Coins), cf = kit.Hand(vs, 800);
+      kit.Label(cs, x, vy, cf, "#ffffff", "right", "middle", "#000000", 1); x -= kit.Measure(cs, cf) + 8;
+      kit.Label("◉", x, vy, cf, "#ffb648", "right", "middle", "#000000", 1);
+      if (!low) kit.Label(T("Ваш прогресс"), rx + bw, vy - vs * fs * 0.6 - 13 * fs, kit.Hand(15, 600), "#e9dde6", "right", "middle", "#000000", 1);
     }
-    if (auth.Available && auth.Google) kit.Label(T("Аккаунт Google: ") + auth.Who, Vw / 2, Vh - 10, kit.Hand(12, 600), "#d9cbd6", "center", "middle", "#000000", 2);
-    // большое «ИГРАТЬ» внизу по центру
-    string pl = has ? T("ИГРАТЬ") : T("НАЧАТЬ");
-    double pf = Math.Min(96, Math.Max(46, Vw * 0.074)), pulse = 0.88 + 0.12 * Math.Sin(t * 2.6);
-    var pb = new Box(Vw / 2 - pf * 2.6, (tall ? Vh * 0.74 : Vh * 0.95) - pf * 1.2, pf * 5.2, pf * 1.1);
-    bool play = kit.Click("play", pb);
-    kit.G.GlobalAlpha = pulse;
-    kit.Label(pl, pb.Cx, pb.Cy, kit.Hand(pf / kit.Fs, 900), "#ffffff", "center", "middle", "rgba(255,90,60,0.9)", 6);
-    kit.G.GlobalAlpha = 1;
-    if (play && titlePage == null) {
-      title = false;
-      audio.SetVolume((float)pr.Settings.Sound); audio.SetMusicVolume((float)pr.Settings.Music); audio.Play("start");
-      game.StartHub();
-    }
-    TitlePageDraw();
+    if (TitleSide("exit", new Box(rx, by, bw, bh), T("Выйти из игры"), true, size)) { ExitGame(); return; }
+    if (auth.Available && auth.Google) kit.Label(T("Аккаунт Google: ") + auth.Who, Vw / 2, Vh - 10, kit.Hand(12, 600), "#d9cbd6", "center", "middle", "#000000", 1);
+    kit.Label(TITLE_VERSION, Vw * 0.985, Vh * 0.98 - 6, kit.Hand(11, 700), "#8d7f8a", "right", "middle");
+    // большое «ИГРАТЬ» внизу по центру: свечение и мягкая тень
+    string pl = has ? T("ИГРАТЬ") : T("НАЧАТЬ"), pfont;
+    double pf = Clamp(36, Math.Min(Vw * 0.06, Vh * 0.13), 86), psp = pf * 0.06;
+    pfont = kit.Hand(pf / fs, 900);
+    double pw = TitleWidth(pl, pfont, psp), py = (tall ? Vh * 0.78 : Vh * 0.95) - 4 - pf / 2;
+    bool play = titlePage == null && kit.Click("play", new Box(Vw / 2 - pw / 2 - 26, py - pf / 2 - 4, pw + 52, pf + 8));
+    for (int i = 0; i < 8; i++) { double a = i * Math.PI / 4; for (int r = 1; r <= 2; r++) TitleGlyphs(pl, Vw / 2 - pw / 2 + Math.Cos(a) * pf * 0.05 * r, py + Math.Sin(a) * pf * 0.05 * r, pfont, psp, "rgba(255,90,60,0.07)"); }
+    TitleGlyphs(pl, Vw / 2 - pw / 2, py + 4, pfont, psp, "rgba(0,0,0,0.45)");
+    g.GlobalAlpha = 0.93 + 0.07 * Math.Cos(t * 2 * Math.PI / 2.4);
+    TitleGlyphs(pl, Vw / 2 - pw / 2, py, pfont, psp, "#ffffff");
+    g.GlobalAlpha = 1;
+    if (play) TitleStart();
+    else TitlePageDraw();
     kit.End();
   }
-  // окно «Об игре» / «Управление» поверх заставки
+  // ползунок громкости в окне «Настройки»; возвращает новое значение
+  double TitleSlider(string key, string label, Box b, double v) {
+    kit.Label(label, b.X, b.Cy, kit.Hand(16, 600), "#f3e6ff", "left", "middle");
+    var tr = new Box(b.X + 130, b.Cy - 4, b.W - 130 - 56, 8);
+    kit.Rect(new Box(tr.X - 2, tr.Y - 2, tr.W + 4, tr.H + 4), Kit.Wd0); kit.Rect(tr, Kit.Wd2);
+    kit.Rect(new Box(tr.X, tr.Y, tr.W * v, tr.H), Kit.Tan); kit.Rect(new Box(tr.X + tr.W * v - 5, tr.Y - 6, 10, 20), Kit.Tan2);
+    kit.Label(Js.Str(Math.Round(v * 100)) + "%", b.R, b.Cy, kit.Hand(14, 700), "#f3e6ff", "right", "middle");
+    kit.Click(key, new Box(tr.X - 10, b.Y, tr.W + 20, b.H));
+    Ptr p;
+    return kit.Down(key, out p) ? Math.Round(Clamp(0, (p.X - tr.X) / tr.W, 1) * 20) / 20 : v;   // шаг 0.05, как в веб-версии
+  }
+  // окно «Об игре» / «Настройки» / «Управление» / «Новая игра» поверх заставки
   void TitlePageDraw() {
     if (titlePage == null) return;
-    double w = Math.Min(620, Vw - 40), h = Math.Min(330, Vh - 90);
+    bool note = titlePage == "restored" || titlePage == "lost", fail = titlePage == "savefail";
+    bool opt = titlePage == "opt", ask = titlePage == "new", about = titlePage == "about";
+    double w = Math.Min(620, Vw - 40), h = Math.Min(opt ? 250 : ask ? 190 : note || fail ? 230 : 330, Vh - 90);
     var b = new Box(Math.Round(Vw / 2 - w / 2), Math.Round(Vh / 2 - h / 2 + 20), w, h);
     kit.Window(b);
-    bool about = titlePage == "about";
-    kit.Label(about ? T("Об игре") : T("Управление"), b.Cx, b.Y + 26, kit.Hand(20, 800), "#fff3d6", "center", "middle", "#1a0f24", 2);
-    string text = about
-      ? T("Sky Arc — приключение в небесных землях: из лобби через кристалл — в забег по этажу. Каждый уровень — новая карта с комнатами, ловушками и сундуками; на x.3 — мини-босс, на x.5 — босс этажа.") + "\n\n" + T("5 этажей · 25 уровней · 25 боссов · 10 героев · питомцы и маунты · 7 режимов кристалла · кооператив до 5 игроков.")
-      : T("Джойстик слева — движение. Большая кнопка — атака (удержание — заряд), рядом с NPC — действие. » — скачок, синяя — навык, ульта копится в бою. Смена оружия и зелье — кнопки справа.") + "\n\n" + T("Клавиатура: WASD — движение · J — атака · Пробел — скачок · Q — навык · R — ульта · X — смена оружия · F — зелье · E — действие.");
-    kit.Para(text, b.X + 22, b.Y + 56, w - 44, kit.Hand(15, 500), 20 * kit.Fs, "#f3e6ff", "left");
+    kit.Label(note ? LoadNoteTitle(titlePage) : fail ? T("Не удалось сохранить") : opt ? T("Настройки") : ask ? T("Новая игра") : about ? T("Об игре") : T("Управление"), b.Cx, b.Y + 26, kit.Hand(20, 800), "#fff3d6", "center", "middle", "#1a0f24", 2);
+    if (opt) {
+      var st = game.Profile.Settings;
+      double snd = TitleSlider("t_vol", T("Звуки"), new Box(b.X + 24, b.Y + 52, w - 48, 32), st.Sound);
+      if (snd != st.Sound) { st.Sound = snd; audio.SetVolume((float)snd); audio.Play("click"); game.Save(); }
+      double mus = TitleSlider("t_mus", T("Музыка"), new Box(b.X + 24, b.Y + 90, w - 48, 32), st.Music);
+      if (mus != st.Music) { st.Music = mus; audio.SetMusicVolume((float)mus); game.Save(); }
+      string[] names = { "Русский", "English", "Қазақша" }; double lw = (w - 48 - 20) / 3;
+      for (int i = 0; i < 3; i++)
+        if (kit.Button("t_optlang" + i, new Box(b.X + 24 + i * (lw + 10), b.Y + 134, lw, 38), names[i], I18n.Lang == TitleLangs[i][0] ? "go" : "tan", false, 16) && I18n.Lang != TitleLangs[i][0]) { hubUi.PickLang(TitleLangs[i][0]); return; }
+    } else if (ask) {
+      kit.Para(T("Начать заново? Текущий прогресс будет удалён."), b.X + 22, b.Y + 62, w - 44, kit.Hand(16, 600), 21 * kit.Fs, "#f3e6ff", "center");
+      if (kit.Button("t_newyes", new Box(b.Cx - 190, b.B - 54, 180, 40), T("Новая игра"), "danger", false, 17)) { game.Profile = ProfileService.Reset(storage); TitleStart(); return; }
+      if (kit.Button("t_close", new Box(b.Cx + 10, b.B - 54, 180, 40), T("Отмена"), "tan", false, 17)) titlePage = null;
+      return;
+    } else if (fail) {
+      kit.Para(T("Прогресс не записан на это устройство. Освободите место и нажмите «Повторить». Если закрыть игру сейчас, пропадёт всё после последнего сохранения."), b.X + 22, b.Y + 56, w - 44, kit.Hand(15, 500), 20 * kit.Fs, "#f3e6ff", "center");
+      double fw = (w - 44 - 20) / 3;
+      if (kit.Button("t_sfretry", new Box(b.X + 22, b.B - 54, fw, 40), T("Повторить"), "go", false, 15)) ExitGame();
+      else if (kit.Button("t_sfleave", new Box(b.X + 32 + fw, b.B - 54, fw, 40), T("Выйти без сохранения"), "danger", false, 15)) QuitApp();
+      else if (kit.Button("t_close", new Box(b.X + 42 + fw * 2, b.B - 54, fw, 40), T("Отмена"), "tan", false, 15)) titlePage = null;
+      return;
+    } else if (note) {
+      kit.Para(LoadNoteText(titlePage), b.X + 22, b.Y + 60, w - 44, kit.Hand(16, 500), 21 * kit.Fs, "#f3e6ff", "center");
+    } else {
+      string text = about
+        ? T("Sky Arc — приключение в небесных землях: из лобби через кристалл — в забег по этажу. Каждый уровень — новая карта с комнатами, ловушками и сундуками; на x.3 — мини-босс, на x.5 — босс этажа.") + "\n\n" + T("5 этажей · 25 уровней · 25 боссов · 10 героев · питомцы и маунты · 7 режимов кристалла · кооператив до 5 игроков.")
+        : T("Джойстик слева — движение. Большая кнопка — атака (удержание — заряд), рядом с NPC — действие. » — скачок, синяя — навык, ульта копится в бою. Смена оружия и зелье — кнопки справа.") + "\n\n" + T("Клавиатура: WASD — движение · J — атака · Пробел — скачок · Q — навык · R — ульта · X — смена оружия · F — зелье · E — действие.");
+      kit.Para(text, b.X + 22, b.Y + 56, w - 44, kit.Hand(15, 500), 20 * kit.Fs, "#f3e6ff", "left");
+    }
     if (kit.Button("t_close", new Box(b.Cx - 80, b.B - 54, 160, 40), T("Закрыть"), "tan", false, 17)) titlePage = null;
   }
 
@@ -521,7 +663,11 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
   void ExitGame() {
     var w = game.World;
     if (w != null && w.Kind == "dungeon" && !CanLeaveWin()) game.LeaveDungeon("leave");
-    game.Save();
+    if (game.Save()) { QuitApp(); return; }
+    if (title) titlePage = "savefail";
+    else ShowSaveFail(null, QuitApp, QuitApp, T("Выйти без сохранения"));
+  }
+  void QuitApp() {
 #if UNITY_ANDROID && !UNITY_EDITOR
     // Android (GameActivity): после Application.Quit процесс остаётся, и повторный запуск зависал на чёрном экране.
     // Закрываем задачу и завершаем процесс — следующий запуск холодный. Сохранение уже записано (файл пишется синхронно).

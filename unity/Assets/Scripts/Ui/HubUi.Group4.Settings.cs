@@ -306,6 +306,7 @@ public sealed partial class HubUi {
     }
     if (OnLanguage != null) OnLanguage(l);
   }
+  public void PickLang(string l) { G4PickLang(l); }   // выбор языка с заставки
   string g4LangWait;
   public void SettingsTab(string t) { g4SetTab = t; }   // открыть настройки на вкладке (после перезапуска сменой языка)
   // Каждый кадр: отложенная смена языка, как только забег и кооператив позади.
@@ -333,9 +334,9 @@ public sealed partial class HubUi {
       // как ProfileService.Load: закрыли во время забега — правила поражения
       if (p.RunBackup != null) PF.EndRun(p, false);
       PF.ApplyDev(p);
-      Game.Profile = p; Game.Save();
+      Game.Profile = p; bool ok = Game.Save();
       Close(); Game.StartHub();
-      Say(T("Сохранение загружено"));
+      Say(ok ? T("Сохранение загружено") : T("Не удалось сохранить"));
     });
   }
 

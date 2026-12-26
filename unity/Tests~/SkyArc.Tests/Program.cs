@@ -1,4 +1,4 @@
-// Запуск: dotnet run -c Release -- <sim [levelId… | --bosses] | modes | arena | walk [map…] | parity | profile | procgen | flow | world | creatures | coop [memory|parity|live] | all>
+// Запуск: dotnet run -c Release -- <sim [levelId… | --bosses] | modes | arena | walk [map…] | parity | profile | procgen | flow | world | creatures | save | coop [memory|parity|live] | all>
 // parity — общий эталон parity_expected.json (parity_gen.js), в том числе прогон кадров целых забегов; TRACE=<часть имени> — только эти прогоны.
 // Переменная окружения PARTY=4 — прогон sim с пати из 5 героев (как tools/sim_test.js).
 using System;
@@ -34,10 +34,11 @@ public static class Program {
       case "profile": return ParityProfile.Run();   // данные и профиль против parity_profile.json (parity_profile_gen.js)
       case "flow": return ParityFlow.Run();         // ход игры (Dungeon, Stations, Game, Quests, Guide) против parity_flow.json
       case "world": return ParityWorld.Run();       // мир (World, Combat, Env) против parity_world.json
+      case "save": return SaveTest.Run();         // сохранения и награды (как tools/save_test.js)
       case "creatures": return ParityCreatures.Run(); // враги, боссы, стражи, режимы против parity_creatures.json
       case "all": {
         int fails = 0;
-        foreach (var f in new Func<int>[] { ParityTest.Run, ParityProfile.Run, ParityProcgen.Run, ParityFlow.Run, ParityWorld.Run, ParityCreatures.Run, () => WalkTest.Run(new string[0]), ModesTest.Run, ArenaTest.Run, () => SimTest.Run(new string[0]), () => SimTest.Run(new[] { "--bosses" }), PartySample }) fails += f() != 0 ? 1 : 0;
+        foreach (var f in new Func<int>[] { SaveTest.Run, ParityTest.Run, ParityProfile.Run, ParityProcgen.Run, ParityFlow.Run, ParityWorld.Run, ParityCreatures.Run, () => WalkTest.Run(new string[0]), ModesTest.Run, ArenaTest.Run, () => SimTest.Run(new string[0]), () => SimTest.Run(new[] { "--bosses" }), PartySample }) fails += f() != 0 ? 1 : 0;
         Console.WriteLine(fails != 0 ? "Наборов с ошибками: " + fails : "Все наборы пройдены");
         return fails != 0 ? 1 : 0;
       }

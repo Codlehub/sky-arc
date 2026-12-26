@@ -225,7 +225,7 @@ function kit(SA, D, w, r) {
   w.arena = save.arena;
   // 6) стрелка к цели (в render не вызывается) и иконки маунтов из кэша
   r.drawGuide(g, w);
-  for (const id in D.sys.mounts) X.mountIconURL(id);
+  for (const id in D.sys.mounts) X.mountIcon(id);
 }
 
 // ---------- прогон ----------
@@ -288,7 +288,7 @@ async function runScenario(scn) {
       case 'mount': { const m = w.spawnMount(op[1], w.player.x + 20, w.player.y); if (m) w.mountUp(w.player, m); break; }
       case 'dismount': if (w.player.mount) w.dismount(w.player); break;
       case 'freeMount': w.spawnMount(op[1], w.player.x + 40 + w.mounts.length * 30, w.player.y + 10); break;
-      case 'mountIcons': for (const id in D.sys.mounts) SA.RenderExtras.mountIconURL(id); break;
+      case 'mountIcons': for (const id in D.sys.mounts) SA.RenderExtras.mountIcon(id); break;
       case 'kit': kit(SA, D, w, r); break;
       case 'reveal': { const P = w.nav.proc; if (P && P.secrets && P.secrets.length) w.revealSecret(P.secrets[0].room); break; }
       case 'navDebug': w.nav.debug = op[1]; break;

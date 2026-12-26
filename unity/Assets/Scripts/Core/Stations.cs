@@ -288,7 +288,7 @@ public static partial class Stations {
     Func<List<string>, string> pick = rng != null ? (Func<List<string>, string>)((a) => rng.Pick(a)) : PickBy(U.Random);
     string id = PickWeapon(pick, info.Floor, info.Rarity);
     pr.Items = pr.Items.FindAll((i) => !uids.Contains(i.Uid));
-    var inst = ProfileService.AddWeaponDrop(pr, id, ProfileService.RollWeapon(id, () => next()), info.Temp);
+    var inst = ProfileService.AddWeaponDrop(pr, id, ProfileService.RollWeapon(id, () => next()), info.Temp, true);   // два ушли, одно пришло: место есть всегда
     return new ForgeResult { Id = id, Inst = inst };
   }
 
@@ -355,6 +355,7 @@ public static partial class Stations {
   public static LuckResult LuckSpin(ProfileData pr, Func<double> rnd = null) {
     rnd = rnd ?? U.Random;
     if (pr.Coins < LUCK_PRICE) return new LuckResult { Err = T("Не хватает монет") };
+    if (pr.Items.Count >= ProfileService.INV_CAP) return new LuckResult { Err = T("Склад полон — продайте лишнее у торговца") };   // может выпасть оружие
     pr.Coins -= LUCK_PRICE;
     var D = Data; double floor = ProfileService.MaxFloorUnlocked(pr), r = rnd() * 100; var o = new List<LuckPrize>();
     var pick = PickBy(rnd);
