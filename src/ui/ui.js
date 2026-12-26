@@ -162,8 +162,10 @@ SA.UI = (function () {
     if (m[k] !== on) { m[k] = on; memo.set(el, m); el.classList.toggle(cls, on); }
   }
   P.frame = function () {
+    // окна о сохранении ждут, пока закроются заставка и другое окно
+    if ((this.loadNote || this.saveNote) && !this.panelOpen && !document.getElementById('splash')) { if (this.loadNote) this.panelLoadNote(); else this.panelSaveFail(); }
     const w = this.world; if (!w) return;
-    if (this.langPending && !this.langBusy()) { const l = this.langPending; this.langPending = null; this.game.save(); SA.setLang(l, true); return; }
+    if (this.langPending && !this.langBusy()) { const l = this.langPending; this.langPending = null; this.switchLang(l); return; }
     const p = w.player, pr = this.game.profile, D = this.D, S = D.sys;
     const hpP = 100 * Math.max(0, p.hp) / p.maxHp, arP = 100 * (p.maxArmor ? p.armor / p.maxArmor : 0);
     // «след урона»: светлая полоса догоняет шкалу с задержкой (CSS-переход)
@@ -404,6 +406,7 @@ SA.UI = (function () {
     document.body.classList.add('panel-open');
     if (this.world) this.world.paused = true;
     SA.Input.setEnabled(false);
+    this.mountIcons(this.el.panelBox);
     this.el.panelBox.querySelectorAll('[data-close]').forEach((c) => { c.onclick = () => { SA.Audio.play('click'); this.closePanel(); }; });
   };
   P.closePanel = function (silent) {
@@ -418,6 +421,11 @@ SA.UI = (function () {
     SA.Input.setEnabled(true);
   };
   const head = (title, sub) => '<div class="ph"><div><h2>– ' + title + ' –</h2>' + (sub ? '<div class="psub">' + sub + '</div>' : '') + '</div><button class="x" data-close>✕</button></div>';
+  // Портрет маунта: пустой холст в разметке, рисунок в него переносит mountIcons после вставки (см. RenderExtras.mountIcon).
+  const mountIco = (id) => '<canvas class="ico" width="64" height="64" data-mico="' + id + '"></canvas>';
+  P.mountIcons = function (box) {
+    box.querySelectorAll('[data-mico]').forEach((c) => { const src = SA.RenderExtras.mountIcon(c.dataset.mico); if (src) c.getContext('2d').drawImage(src, 0, 0); });
+  };
   const petSrc = (id) => 'assets/sprites/pets/' + SA.DATA.sys.pets[id].file + '.webp';
   const wallet = (pr) => '<b class="gold">' + pr.coins + ' ◉</b> · <b class="zc">' + pr.zcoin + ' zC</b>';
 
@@ -862,6 +870,37 @@ SA.UI = (function () {
     box.querySelector('#askYes').onclick = () => { SA.Audio.play('click'); onYes(); };
     box.querySelector('#askNo').onclick = () => { SA.Audio.play('click'); if (onNo) onNo(); else this.closePanel(); };
   };
+  // Сохранение не записалось (game.save): сразу — строка-сообщение, окно — как только закроется то, что открыто (frame).
+  P.saveFailed = function () { this.saveNote = true; this.toast(SA.T('Не удалось сохранить')); };
+  // o.back — куда вернуться; o.leave — продолжить начатое без сохранения (выход, смена языка), o.leaveText — подпись кнопки;
+  // o.done — что сделать, если повторная попытка удалась (по умолчанию — вернуться).
+  P.panelSaveFail = function (o) {
+    o = o || {}; this.saveNote = false;
+    const back = o.back || (() => this.closePanel(true));
+    this.setPanel('savefail', '<div class="ph" style="justify-content:center"><h2>' + SA.T('Не удалось сохранить') + '</h2></div><p class="askq">' +
+      SA.T('Прогресс не записан на это устройство. Освободите место и нажмите «Повторить». Если закрыть игру сейчас, пропадёт всё после последнего сохранения.') + '</p>' +
+      '<div class="menu"><button class="btn big go" id="sfRetry">' + SA.T('Повторить') + '</button>' +
+      (o.leave ? '<button class="btn big danger" id="sfLeave">' + o.leaveText + '</button>' : '') +
+      '<button class="btn big" id="sfBack">' + SA.T('Вернуться в игру') + '</button></div>');
+    const box = this.el.panelBox;
+    box.querySelector('#sfRetry').onclick = () => {
+      if (!this.game.save()) { SA.Audio.play('hurt'); this.toast(SA.T('Не удалось сохранить')); return; }
+      SA.Audio.play('coin'); this.toast(SA.T('Игра сохранена'));
+      const zc = this.game.restorePurchases();   // покупки, ждавшие сохранения
+      if (zc) this.toast(SA.T('Зачислено: +') + zc + ' zC');
+      (o.done || back)();
+    };
+    if (o.leave) box.querySelector('#sfLeave').onclick = () => { SA.Audio.play('click'); o.leave(); };
+    box.querySelector('#sfBack').onclick = () => { SA.Audio.play('click'); back(); };
+  };
+  // Сохранение при запуске оказалось повреждено (Profile.loadNote): 'restored' — взята предыдущая копия, 'lost' — обе не читаются.
+  P.panelLoadNote = function () {
+    const ok = this.loadNote === 'restored'; this.loadNote = '';
+    this.setPanel('info', head(ok ? SA.T('Сохранение восстановлено') : SA.T('Сохранение повреждено')) + '<p class="askq">' +
+      (ok ? SA.T('Последнее сохранение оказалось повреждено, поэтому загружена предыдущая копия. Могли пропасть последние минуты игры.')
+        : SA.T('Обе копии сохранения не читаются, поэтому игра начата заново. Повреждённая запись не удалена и осталась на устройстве.')) +
+      '</p><div class="menu"><button class="btn big go" data-close>' + SA.T('Понятно') + '</button></div>');
+  };
   // Купленное или выкованное в хабе оружие сразу в руках: в свободную руку, иначе вместо оружия в руках
   // (прежнее остаётся на складе). Броня надевается, если она крепче нынешней.
   P.equipNew = function (inst) {
@@ -1078,6 +1117,7 @@ SA.UI = (function () {
     // сначала спросить магазин (Google Play отвечает асинхронно), потом выдать найденное
     box.querySelector('#restoreBtn').onclick = () => pay.refresh().then(() => {
       const zc = this.game.restorePurchases();
+      if (!zc && this.game.saveBad) { this.panelSaveFail({ back: () => this.panelZShop() }); return; }
       this.toast(zc ? SA.T('Восстановлено: +') + zc + ' zC' : SA.T('Нет покупок для восстановления'));
       if (this.panelOpen === 'zshop') this.panelZShop();
     });
@@ -1099,6 +1139,7 @@ SA.UI = (function () {
   };
   P.payZPack = function (sku) {
     this.game.buyPack(sku).then((r) => {
+      if (r.reason === 'save') { SA.Audio.play('hurt'); this.toast(SA.T('Покупка не засчитана: игра не смогла её сохранить. zCoin придут, как только сохранение заработает.')); this.panelSaveFail({ back: () => this.panelZShop() }); return; }
       if (r.status === 'ok') { SA.Audio.play('rare'); this.toast(SA.T('Зачислено: +') + r.zc + ' zC'); }
       else if (r.status === 'error' && r.reason === 'rejected') { SA.Audio.play('hurt'); this.toast(SA.T('Покупку не удалось подтвердить. Если деньги списались, Google Play вернёт их в течение 3 дней.')); }
       else if (r.status === 'error') { SA.Audio.play('hurt'); this.toast(SA.T('Покупка не прошла. Деньги не списаны.')); }
@@ -1123,7 +1164,7 @@ SA.UI = (function () {
   P.rewardIcon = function (kind, id) {
     const D = this.D, pr = this.game.profile;
     if (kind === 'pet') return '<img class="ico" src="' + petSrc(id) + '">';
-    if (kind === 'mount') return '<img class="ico" src="' + SA.RenderExtras.mountIconURL(id) + '">';
+    if (kind === 'mount') return mountIco(id);
     if (kind === 'skin') { const k = D.sys.skins[id]; return '<img class="ico" src="' + D.sprites[k.sprite || D.heroes[pr.activeHero].sprite].frames.down.src + '"' + (k.filter ? ' style="filter:' + k.filter + '"' : '') + '>'; }
     return SA.UIIcons.html(id);
   };
@@ -1195,6 +1236,7 @@ SA.UI = (function () {
       html += '<div class="rcell" style="border-color:' + D.rarity[d.rarity].color + '">' + this.rewardIcon(d.kind, d.id) + '</div>';
     }
     strip.innerHTML = html;
+    this.mountIcons(strip);
     strip.style.transition = 'none'; strip.style.transform = 'translateX(0)';
     requestAnimationFrame(() => requestAnimationFrame(() => {
       strip.style.transition = 'transform 3.2s cubic-bezier(.12,.75,.2,1)';
@@ -1318,7 +1360,7 @@ SA.UI = (function () {
   const QX_CHEST = { day: ['chest_1', 'chest_2', 'chest_3', 'chest_rare'], week: ['chest_4', 'chest_5'] };
   // Сколько до обновления заданий (полночь по UTC, как SA.Quests).
   const untilReset = () => { const left = 86400000 - (Date.now() % 86400000), h = Math.floor(left / 3600000), m = Math.floor(left % 3600000 / 60000); return h + SA.T(' ч ') + m + SA.T(' мин'); };
-  P.rewardIcon = function (r) {
+  P.questIcon = function (r) {   // не rewardIcon: одноимённая функция выше рисует призы сундуков
     const D = this.D, mat = Object.keys(D.materials)[0];
     const tile = (inner, n) => '<span class="qx-ico">' + inner + (n ? '<em>' + n + '</em>' : '') + '</span>';
     if (r.pet) return tile('<img src="' + petSrc(r.pet) + '" alt="">', '');
@@ -1342,7 +1384,7 @@ SA.UI = (function () {
           '<button class="btn sm alt" id="qDrop">' + SA.T('Бросить') + '</button>';
       } else btn = '<button class="btn sm go" data-q="' + id + '"' + (pr.quests.active ? ' disabled' : '') + '>' + SA.T('Вперёд') + '</button>';
       const prog = st === 'done' ? '1/1' : st === 'active' ? Q.progressText(pr) : '0/1';
-      return '<div class="qx-row' + (st === 'active' ? ' on' : st === 'done' ? ' done' : '') + '">' + this.rewardIcon(d.reward) +
+      return '<div class="qx-row' + (st === 'active' ? ' on' : st === 'done' ? ' done' : '') + '">' + this.questIcon(d.reward) +
         (d.daily ? '<span class="qx-ico act"><b>⚡</b><em>' + A.per + '</em></span>' : '') +
         '<div class="qx-txt"><b>' + d.name + '</b><span>' + d.desc + '</span><small>' + SA.T('Награда: ') + rewardText(d.reward) + '</small></div>' +
         '<div class="qx-side"><span class="qx-prog">' + prog + '</span><div class="qx-btns">' + btn + '</div></div></div>';
@@ -1468,11 +1510,14 @@ SA.UI = (function () {
   P.exitGame = function () {
     const w = this.world;
     if (w && w.kind === 'dungeon' && !this.canLeaveWin(w)) this.game.leaveDungeon('leave');   // прерванный забег — как «Покинуть забег»
-    this.game.save();
-    const app = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-    if (app && app.exitApp) { app.exitApp(); return; }
-    try { window.close(); } catch (e) { /* вкладку, открытую не скриптом, браузер не закроет */ }
-    setTimeout(() => { this.closePanel(true); this.toast(SA.T('Игра сохранена — можно закрыть вкладку браузера')); }, 300);
+    const leave = (saved) => {
+      const app = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+      if (app && app.exitApp) { app.exitApp(); return; }
+      try { window.close(); } catch (e) { /* вкладку, открытую не скриптом, браузер не закроет */ }
+      setTimeout(() => { this.closePanel(true); this.toast(saved ? SA.T('Игра сохранена — можно закрыть вкладку браузера') : SA.T('Игра не сохранена. Вкладку браузера можно закрыть.')); }, 300);
+    };
+    if (this.game.save()) { leave(true); return; }
+    this.panelSaveFail({ done: () => leave(true), leave: () => leave(false), leaveText: SA.T('Выйти без сохранения') });
   };
   // Выйти с добычей можно после босса этажа (или после победы в разломе/Бездне).
   P.canLeaveWin = function (w) {
@@ -1882,7 +1927,7 @@ SA.UI = (function () {
       if (m.season && !have) continue;   // праздничные — в праздничной лавке
       const btn = have ? (act === id ? '<span class="cnt">' + SA.T('выбран') + '</span>' : '<button class="btn sm go" data-mpick="' + id + '">' + SA.T('Выбрать') + '</button>')
         : '<button class="btn sm' + (z ? ' zc' : '') + '" data-mbuy="' + id + '"' + ((z ? pr.zcoin : pr.coins) < m.price ? ' disabled' : '') + '>' + m.price + (z ? ' zC' : ' ◉') + '</button>';
-      rows += '<div class="irow"><img class="ico" src="' + SA.RenderExtras.mountIconURL(id) + '"><div class="ii"><div class="in">' + esc(m.name) + ' <span class="small">' + (m.kind === 'mech' ? SA.T('механизм') : SA.T('зверь')) + '</span></div>' +
+      rows += '<div class="irow">' + mountIco(id) + '<div class="ii"><div class="in">' + esc(m.name) + ' <span class="small">' + (m.kind === 'mech' ? SA.T('механизм') : SA.T('зверь')) + '</span></div>' +
         '<div class="is">' + SA.T('Скорость ×') + (SA.lang === 'en' ? m.speed : String(m.speed).replace('.', ',')) + ' · ' + SA.T('прочность ') + m.hp + (m.hover ? ' · ' + SA.T('парит') : '') + '</div><div class="is">' + esc(m.desc) + '</div></div>' + btn + '</div>';
     }
     const none = act ? '<div class="menu"><button class="btn" id="mNone">' + SA.T('Ходить пешком') + '</button></div>' : '';
@@ -1905,7 +1950,7 @@ SA.UI = (function () {
     let rows = '';
     D.sys.festShop.forEach((it, i) => {
       let name, icon, price, have = false, sub = '';
-      if (it.kind === 'mount') { const m = D.sys.mounts[sd.mount]; name = m.name; icon = '<img class="ico" src="' + SA.RenderExtras.mountIconURL(sd.mount) + '">'; price = m.price; have = pr.mounts.owned.includes(sd.mount); sub = m.desc; }
+      if (it.kind === 'mount') { const m = D.sys.mounts[sd.mount]; name = m.name; icon = mountIco(sd.mount); price = m.price; have = pr.mounts.owned.includes(sd.mount); sub = m.desc; }
       else if (it.kind === 'skin') { const s = D.sys.skins[sd.skin], hero = D.heroes[pr.activeHero]; name = SA.T('Скин «') + s.name + '»'; icon = '<img class="ico" src="' + D.sprites[hero.sprite].frames.down.src + '" style="filter:' + s.filter + '">'; price = s.price; have = pr.skins.owned.includes(sd.skin); sub = SA.T('для всех героев · надевается у стилиста в городе'); }
       else { const def = PF().itemDef(it.id); name = def.name + (it.n > 1 ? ' ×' + it.n : ''); icon = SA.UIIcons.html(it.id); price = it.price; }
       const btn = have ? '<span class="cnt">' + SA.T('есть') + '</span>' : '<button class="btn sm go" data-fbuy="' + i + '"' + (tok < price ? ' disabled' : '') + '>' + price + ' ' + sd.icon + '</button>';
@@ -2003,10 +2048,16 @@ SA.UI = (function () {
     const w = this.world, c = this.game.coop;
     return !!((w && w.kind === 'dungeon') || (c && c.role));
   };
+  // Смена языка перезапускает страницу: сначала сохранить. На заставке терять нечего.
+  P.switchLang = function (l) {
+    const go = () => SA.setLang(l, !!this.world);
+    if (this.game.save() || !this.world) { go(); return; }
+    this.panelSaveFail({ done: go, leave: go, leaveText: SA.T('Продолжить без сохранения') });
+  };
   P.pickLang = function (l) {
     if (l === (this.langPending || SA.lang)) return;
+    if (!this.langBusy()) { this.switchLang(l); return; }
     this.game.save();
-    if (!this.langBusy()) { SA.setLang(l, !!this.world); return; }
     try { localStorage.setItem('skyarc2d_lang', l); } catch (e) { /* приватный режим */ }
     this.langPending = l === SA.lang ? null : l;
     SA.Audio.play('click');

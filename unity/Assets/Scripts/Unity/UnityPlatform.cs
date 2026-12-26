@@ -15,17 +15,31 @@ public sealed class UnityStorage : IStorage {
     foreach (char c in key) sb.Append(char.IsLetterOrDigit(c) || c == '_' || c == '-' ? c : '_');
     return Path.Combine(Application.persistentDataPath, sb + ".json");
   }
+  // Файла нет или он пуст — null. Файл есть, но не читается (занят антивирусом, сбой диска) — пробуем ещё; для сохранения
+  // игры затем ошибка: «не прочиталось» нельзя принять за «сохранения нет», иначе новая игра затрёт целый прогресс.
   public string Get(string key) {
-    try { string p = PathOf(key); if (!File.Exists(p)) return null; string s = File.ReadAllText(p, System.Text.Encoding.UTF8); return string.IsNullOrEmpty(s) ? null : s; }
-    catch (Exception) { return null; }
+    string p = PathOf(key);
+    for (int i = 0; ; i++) {
+      try { if (!File.Exists(p)) return null; string s = File.ReadAllText(p, System.Text.Encoding.UTF8); return string.IsNullOrEmpty(s) ? null : s; }
+      catch (Exception e) {
+        if (i < 4) { System.Threading.Thread.Sleep(20); continue; }
+        Debug.LogWarning("Sky Arc: не удалось прочитать " + key + ": " + e.Message);
+        if (key.StartsWith(ProfileService.KEY, StringComparison.Ordinal)) throw;
+        return null;
+      }
+    }
   }
   public void Set(string key, string value) {
     try {
-      // сначала во временный файл: сбой посреди записи не портит прежнее сохранение
+      // сначала во временный файл, потом замена одним действием: сбой посреди записи не портит прежнее сохранение
       string p = PathOf(key), tmp = p + ".tmp";
-      File.WriteAllText(tmp, value ?? "", System.Text.Encoding.UTF8);
-      if (File.Exists(p)) File.Delete(p);
-      File.Move(tmp, p);
+      using (var f = new FileStream(tmp, FileMode.Create, FileAccess.Write)) {
+        var b = System.Text.Encoding.UTF8.GetBytes(value ?? "");
+        f.Write(b, 0, b.Length); f.Flush(true);
+      }
+      if (!File.Exists(p)) { File.Move(tmp, p); return; }
+      try { File.Replace(tmp, p, null); }
+      catch (Exception e) when (e is PlatformNotSupportedException || e is NotImplementedException || e is NotSupportedException) { File.Delete(p); File.Move(tmp, p); }
     } catch (Exception e) { Debug.LogWarning("Sky Arc: не удалось записать сохранение: " + e.Message); }
   }
 }

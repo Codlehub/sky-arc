@@ -79,7 +79,8 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
     UiIcons.Init(D);
     StartCoroutine(UnityHost.Warm(Assets.PreloadList()));   // картинки — в фоне, пока игрок на заставке
     Assets.OnRelease = UnityHost.Release;
-    game = new Game(D, storage, this);
+    game = new Game(D, storage, this) { OnSaveFailed = () => { saveNote = true; hud.Toast(T("Не удалось сохранить")); } };
+    loadNote = ProfileService.LoadNote;
     hubUi = new HubUi(kit) { Game = game, D = D, Win = win, Toast = (t) => hud.Toast(t), Sound = (n) => audio.Play(n),
       SetVolume = (v) => audio.SetVolume((float)v), SetMusic = (v) => audio.SetMusicVolume((float)v), OnClosed = OnWindowClosed };
     hubUi.LangBusy = () => (game.World != null && game.World.Kind == "dungeon") || (game.Coop != null && game.Coop.Role != null);
@@ -89,7 +90,12 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
       var lay = ex["layout"] as Newtonsoft.Json.Linq.JObject; if (lay == null) { lay = new Newtonsoft.Json.Linq.JObject(); ex["layout"] = lay; }
       hud.BeginEdit(lay);
     };
-    hubUi.OnLanguage = (l) => { I18n.Lang = l; game.Save(); resumeLang = !title; UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex); };
+    // Смена языка перезапускает сцену: сначала сохранить. На заставке терять нечего.
+    hubUi.OnLanguage = (l) => {
+      Action go = () => { I18n.Lang = l; resumeLang = !title; UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex); };
+      if (game.Save() || title) { go(); return; }
+      hubUi.Close(); ShowSaveFail(null, go, go, T("Продолжить без сохранения"));
+    };
     hubUi.OnSettingsBack = () => { if (world != null && world.Kind == "dungeon") OpenPause(); };
     hubUi.CopyText = (t) => GUIUtility.systemCopyBuffer = t;
     hubUi.PasteText = () => GUIUtility.systemCopyBuffer;
@@ -120,7 +126,9 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
     cloud = new Cloud(storage, http, api, () => game.Profile) { Online = online };
     wallet = new SharedWallet(storage, http, api, () => game.Profile, () => cloud.Creds());
     // присланное сохранение — в хранилище и перезапуск сцены; SaveBlocked — чтобы прежнее его не затёрло
-    cloud.ApplySave = (json) => { game.SaveBlocked = true; wallet.Adopt(); storage.Set(ProfileService.KEY, json); UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex); };
+    cloud.ApplySave = (json) => {
+      if (!ProfileService.Put(storage, json)) { saveNote = true; hud.Toast(T("Не удалось сохранить")); return; }   // не записалось — остаёмся на прежнем
+      game.SaveBlocked = true; wallet.Adopt(); UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex); };
     tm = new Telemetry(storage, http, api, D.Sys.Telemetry.Enabled, D.Sys.Telemetry.OptIn, Application.version, android ? "android" : "unity") { Online = online };
     var os = System.Text.RegularExpressions.Regex.Match(SystemInfo.operatingSystem ?? "", @"Android OS (\d+)|Windows|Mac OS");
     tm.Env = os.Groups[1].Success ? "Android " + os.Groups[1].Value : os.Value;
@@ -166,6 +174,42 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
     tm.Event("level_start", p);
   }
 
+  // ---------- сохранение не записалось или повреждено (ui.js: saveFailed, panelSaveFail, panelLoadNote) ----------
+  bool saveNote; string loadNote = "";
+  // back — куда вернуться; leave — продолжить начатое без сохранения, leaveText — подпись; done — повторная попытка удалась (null — back).
+  void ShowSaveFail(Action back = null, Action done = null, Action leave = null, string leaveText = null) {
+    saveNote = false; Pause(true);
+    var labels = new List<string> { T("Повторить") }; var kinds = new List<string> { "go" };
+    if (leave != null) { labels.Add(leaveText); kinds.Add("danger"); }
+    labels.Add(T("Вернуться в игру")); kinds.Add("tan");
+    win.ShowNote(new NoteModel { Title = T("Не удалось сохранить"), Labels = labels.ToArray(), Kinds = kinds.ToArray(),
+      Text = T("Прогресс не записан на это устройство. Освободите место и нажмите «Повторить». Если закрыть игру сейчас, пропадёт всё после последнего сохранения."),
+      OnPick = (i) => {
+        if (i == 0) {
+          if (!game.Save()) { audio.Play("hurt"); hud.Toast(T("Не удалось сохранить")); ShowSaveFail(back, done, leave, leaveText); return; }
+          audio.Play("coin"); hud.Toast(T("Игра сохранена"));
+          double zc = game.RestorePurchases();   // покупки, ждавшие сохранения
+          if (zc > 0) hud.Toast(T("Зачислено: +") + Js.Str(zc) + " zC");
+          var f = done ?? back; if (f != null) f();
+        } else if (i == 1 && leave != null) leave();
+        else if (back != null) back();
+      } });
+  }
+  static string LoadNoteTitle(string n) { return n == "restored" ? T("Сохранение восстановлено") : T("Сохранение повреждено"); }
+  static string LoadNoteText(string n) {
+    return n == "restored" ? T("Последнее сохранение оказалось повреждено, поэтому загружена предыдущая копия. Могли пропасть последние минуты игры.")
+      : T("Обе копии сохранения не читаются, поэтому игра начата заново. Повреждённая запись не удалена и осталась на устройстве.");
+  }
+  // Каждый кадр игры: окна о сохранении ждут, пока закроется другое окно.
+  void SaveNotes() {
+    if (hubUi.SaveAsk) { hubUi.SaveAsk = false; hubUi.Close(); ShowSaveFail(() => { if (hubUi.OpenPanel("zshop", null)) Pause(true); }); return; }
+    if (win.Open != null || hubUi.Open != null || hud.Editing) return;
+    if (loadNote != "") {
+      string n = loadNote; loadNote = ""; Pause(true);
+      win.ShowNote(new NoteModel { Title = LoadNoteTitle(n), Text = LoadNoteText(n), Labels = new[] { T("Понятно") }, Kinds = new[] { "go" }, OnPick = (i) => { } });
+    } else if (saveNote) ShowSaveFail();
+  }
+
   // ---------- кадр ----------
   protected override void Update() {
     base.Update();
@@ -207,6 +251,7 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
 
     // мир: окна ставят на паузу, ввод с HUD и клавиатуры
     world = game.World;
+    SaveNotes();
     var hs = BuildHud();
     // HUD и окна: сначала решаем, кому достались нажатия (окно сверху важнее), потом рисуем мир и поверх — интерфейс
     var inp = new GameInput();
@@ -234,7 +279,8 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
       var keep = new List<Ptr>(kit.Ptrs); kit.Ptrs.Clear();
       hi = Bench.SkipHud ? new HudInput() : hud.Frame(hs, dt);                  // HUD виден, но нажатия забирает окно
       kit.Ptrs.AddRange(keep);
-      if (hubUi.Open != null) hubUi.Frame();
+      // ошибка внутри окна закрывает его: иначе она повторялась бы каждый кадр и игра зависала
+      if (hubUi.Open != null) try { hubUi.Frame(); } catch (Exception e) { Debug.LogException(e); hubUi.Close(); }
       if (win.Open != null) win.Frame();
     } else {
       hi = Bench.SkipHud ? new HudInput() : hud.Frame(hs, dt);
@@ -247,7 +293,8 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
     if (bench != null) bench.Mark(2);
     if (BotInput != null && win.Open == null) inp = BotInput;
     // как в веб-версии: игра обновляется каждый кадр, а открытое окно ставит мир на паузу (world.Paused)
-    if (world != null) game.Update(dt, win.Open == null && hubUi.Open == null ? inp : new GameInput());
+    // ошибка в кадре не останавливает игру (main.js: loop)
+    if (world != null) try { game.Update(dt, win.Open == null && hubUi.Open == null ? inp : new GameInput()); } catch (Exception e) { Debug.LogException(e); }
     if (bench != null) bench.Mark(3);
     EndFrame();
     if (bench != null) bench.Mark(4);
@@ -463,6 +510,7 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
   void TitleFrame(Ctx g, double dt) {
     double t = clock; bool tall = Vh > Vw, low = !tall && Vh <= 460;   // low — низкий экран (@media max-height: 460px)
     TitleScene(g, t);
+    if (loadNote != "" && titlePage == null) { titlePage = loadNote; loadNote = ""; }
     kit.Begin(g, Vw, Vh, Dpr, Extra("textScale", 1.15));
     var pr = game.Profile; var hero = D.Heroes[pr.ActiveHero] ?? D.Heroes["hunter"];
     bool has = pr.LastSaveAt > 0 && (pr.Stats.Runs > 0 || ProfileService.HeroLevel(pr) > 1 || pr.Coins > 0 || pr.OwnedHeroes.Count > 1);
@@ -551,11 +599,12 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
   // окно «Об игре» / «Настройки» / «Управление» / «Новая игра» поверх заставки
   void TitlePageDraw() {
     if (titlePage == null) return;
+    bool note = titlePage == "restored" || titlePage == "lost", fail = titlePage == "savefail";
     bool opt = titlePage == "opt", ask = titlePage == "new", about = titlePage == "about";
-    double w = Math.Min(620, Vw - 40), h = Math.Min(opt ? 250 : ask ? 190 : 330, Vh - 90);
+    double w = Math.Min(620, Vw - 40), h = Math.Min(opt ? 250 : ask ? 190 : note || fail ? 230 : 330, Vh - 90);
     var b = new Box(Math.Round(Vw / 2 - w / 2), Math.Round(Vh / 2 - h / 2 + 20), w, h);
     kit.Window(b);
-    kit.Label(opt ? T("Настройки") : ask ? T("Новая игра") : about ? T("Об игре") : T("Управление"), b.Cx, b.Y + 26, kit.Hand(20, 800), "#fff3d6", "center", "middle", "#1a0f24", 2);
+    kit.Label(note ? LoadNoteTitle(titlePage) : fail ? T("Не удалось сохранить") : opt ? T("Настройки") : ask ? T("Новая игра") : about ? T("Об игре") : T("Управление"), b.Cx, b.Y + 26, kit.Hand(20, 800), "#fff3d6", "center", "middle", "#1a0f24", 2);
     if (opt) {
       var st = game.Profile.Settings;
       double snd = TitleSlider("t_vol", T("Звуки"), new Box(b.X + 24, b.Y + 52, w - 48, 32), st.Sound);
@@ -570,6 +619,15 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
       if (kit.Button("t_newyes", new Box(b.Cx - 190, b.B - 54, 180, 40), T("Новая игра"), "danger", false, 17)) { game.Profile = ProfileService.Reset(storage); TitleStart(); return; }
       if (kit.Button("t_close", new Box(b.Cx + 10, b.B - 54, 180, 40), T("Отмена"), "tan", false, 17)) titlePage = null;
       return;
+    } else if (fail) {
+      kit.Para(T("Прогресс не записан на это устройство. Освободите место и нажмите «Повторить». Если закрыть игру сейчас, пропадёт всё после последнего сохранения."), b.X + 22, b.Y + 56, w - 44, kit.Hand(15, 500), 20 * kit.Fs, "#f3e6ff", "center");
+      double fw = (w - 44 - 20) / 3;
+      if (kit.Button("t_sfretry", new Box(b.X + 22, b.B - 54, fw, 40), T("Повторить"), "go", false, 15)) ExitGame();
+      else if (kit.Button("t_sfleave", new Box(b.X + 32 + fw, b.B - 54, fw, 40), T("Выйти без сохранения"), "danger", false, 15)) QuitApp();
+      else if (kit.Button("t_close", new Box(b.X + 42 + fw * 2, b.B - 54, fw, 40), T("Отмена"), "tan", false, 15)) titlePage = null;
+      return;
+    } else if (note) {
+      kit.Para(LoadNoteText(titlePage), b.X + 22, b.Y + 60, w - 44, kit.Hand(16, 500), 21 * kit.Fs, "#f3e6ff", "center");
     } else {
       string text = about
         ? T("Sky Arc — приключение в небесных землях: из лобби через кристалл — в забег по этажу. Каждый уровень — новая карта с комнатами, ловушками и сундуками; на x.3 — мини-босс, на x.5 — босс этажа.") + "\n\n" + T("5 этажей · 25 уровней · 25 боссов · 10 героев · питомцы и маунты · 7 режимов кристалла · кооператив до 5 игроков.")
@@ -605,7 +663,11 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
   void ExitGame() {
     var w = game.World;
     if (w != null && w.Kind == "dungeon" && !CanLeaveWin()) game.LeaveDungeon("leave");
-    game.Save();
+    if (game.Save()) { QuitApp(); return; }
+    if (title) titlePage = "savefail";
+    else ShowSaveFail(null, QuitApp, QuitApp, T("Выйти без сохранения"));
+  }
+  void QuitApp() {
 #if UNITY_ANDROID && !UNITY_EDITOR
     // Android (GameActivity): после Application.Quit процесс остаётся, и повторный запуск зависал на чёрном экране.
     // Закрываем задачу и завершаем процесс — следующий запуск холодный. Сохранение уже записано (файл пишется синхронно).

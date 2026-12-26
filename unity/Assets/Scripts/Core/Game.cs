@@ -108,7 +108,16 @@ public sealed partial class Game {
   public NavGrid Nav(string map) { return new NavGrid(D.Nav[map]); }
   public Action AfterSave;      // платформа: отправить в облако (main.js: game.save)
   public bool SaveBlocked;      // пришло сохранение из облака — прежнее его не затирает
-  public void Save() { if (SaveBlocked) return; ProfileService.Save(Profile, Storage); if (AfterSave != null) AfterSave(); }
+  public Action OnSaveFailed;   // сохранение не записалось: интерфейс говорит об этом (ui.saveFailed)
+  public bool SaveBad;          // последняя запись не удалась; OnSaveFailed — один раз, пока сохранение снова не заработает
+  // true — записано.
+  public bool Save() {
+    if (SaveBlocked) return false;
+    bool ok = ProfileService.Save(Profile, Storage);
+    if (ok) { SaveBad = false; if (AfterSave != null) AfterSave(); }
+    else if (!SaveBad) { SaveBad = true; if (OnSaveFailed != null) OnSaveFailed(); }
+    return ok;
+  }
 
   // NPC на нарисованной карте: опорная точка + смещение (в пикселях карты), на ближайшей достижимой клетке.
   static double[] PlaceOnMap(NavGrid nav, NpcDef n) {
@@ -578,9 +587,12 @@ public sealed partial class Game {
       AchT = 3;
       foreach (var a in ProfileService.CheckAchievements(Profile)) Ui.Achievement(a);
     }
-    for (int i = 0; i < w.Events.Count; i++) Handle(w.Events[i]);
-    Ui.OnEvents(w.Events);
-    w.Events.Clear();
+    // Ошибка в одном событии не мешает остальным, а очередь очищается всегда: иначе то же событие
+    // повторялось бы каждый кадр и игра зависала. Саму ошибку отдаём наверх (SkyArcGame её записывает, игра идёт дальше).
+    Exception fail = null;
+    for (int i = 0; i < w.Events.Count; i++) { try { Handle(w.Events[i]); } catch (Exception e) { fail = fail ?? e; } }
+    try { Ui.OnEvents(w.Events); } finally { w.Events.Clear(); }
+    if (fail != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(fail).Throw();
     SaveTimer -= dt;
     if (SaveTimer <= 0) { SaveTimer = 30; Save(); }
   }
@@ -623,22 +635,26 @@ public sealed partial class Game {
   }
 
   // Покупка zCoin: сначала выдача и сохранение, только потом заказ закрывается у магазина.
-  public double DeliverOrder(PurchaseResult order) {
+  // Не сохранилось — начисление снимается, заказ остаётся открытым (его выдаст RestorePurchases), результат null.
+  public double? DeliverOrder(PurchaseResult order) {
     double zc = ProfileService.ApplyPurchase(Profile, order);
-    Save();
+    if (!Save()) { if (zc > 0) ProfileService.UndoPurchase(Profile, order.OrderId); return null; }
     Payments.Finish(order.OrderId);
     return zc;
   }
   public void BuyPack(string sku, Action<PurchaseResult> done) {
     Payments.Purchase(sku, (r) => {
-      if (r.Status == "ok") r.Zc = DeliverOrder(r);
+      if (r.Status == "ok") {
+        var zc = DeliverOrder(r);
+        if (zc == null) { r.Status = "pending"; r.Reason = "save"; } else r.Zc = zc.Value;
+      }
       done(r);
     });
   }
   // Покупки, оплаченные, но не выданные (например, игра закрылась в момент оплаты). Возвращает начисленные zCoin.
   public double RestorePurchases() {
     double zc = 0;
-    foreach (var o in Payments.Pending()) zc += DeliverOrder(o);
+    foreach (var o in Payments.Pending()) zc += DeliverOrder(o) ?? 0;
     return zc;
   }
 
@@ -650,10 +666,11 @@ public sealed partial class Game {
       var w = World;
       if (D.Weapons[opt.Id] != null && w != null && w.Kind == "dungeon") w.DropLoot(w.Player.X, w.Player.Y, "item", opt.Id, 1, opt.Roll);
       else if (D.Weapons[opt.Id] != null) ProfileService.AddWeaponDrop(pr, opt.Id, opt.Roll, pr.RunBackup != null, true);
+      else if (ev.First && ProfileService.ItemKind(opt.Id) != "armor") ProfileService.AddKeptStack(pr, opt.Id, U.Or(opt.N, 1));   // награда первой победы — разовая, не сгорает
       else ProfileService.AddItem(pr, opt.Id, U.Or(opt.N, 1));
     }
     if (opt.Kind == "skill" && !pr.OwnedSkills.Contains(opt.Id)) pr.OwnedSkills.Add(opt.Id);
-    if (U.Truthy(opt.Coins)) pr.Coins += opt.Coins;
+    if (U.Truthy(opt.Coins)) { if (ev.First) ProfileService.AddKeptCoins(pr, opt.Coins); else pr.Coins += opt.Coins; }
     if (ev.First) pr.FirstRewards[L.Id] = true;
     Save();
   }

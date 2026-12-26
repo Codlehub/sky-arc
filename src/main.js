@@ -1,4 +1,23 @@
 // Точка входа: загрузка данных и картинок, игровой цикл.
+
+// Ограничитель кадров: due(now, fps) — рисовать ли этот кадр экрана. Частота экрана почти никогда не делится на выбранную
+// нацело (144 Гц и 60), поэтому считаем не «сколько прошло с прошлого кадра», а расписание: в среднем выходит ровно fps.
+function frameLimiter() {
+  let prev = 0, last = -1e9, next = 0, per = 0;   // per — средний промежуток между кадрами экрана, мс
+  return (now, fps) => {
+    const d = Math.min(50, now - prev), step = 1000 / fps; prev = now;
+    if (d > 0) per = per ? per + (d - per) * 0.05 : d;
+    const r = step / (per || step), k = Math.max(1, Math.round(r));
+    if (r <= 1 || Math.abs(r - k) < 0.03 * k) {   // экран не быстрее или кратен (120 Гц и 60): ровно каждый k-й кадр
+      if (now - last < (k - 0.5) * per) return false;
+      last = next = now; next += step; return true;
+    }
+    next = Math.min(next, last + step + 2);   // частоту подняли (закрыли окно) — не ждать старого срока
+    if (now < next - 2) return false;
+    last = now; next = Math.max(next + step, now); return true;
+  };
+}
+
 (function () {
   const loadEl = document.getElementById('loading'), barEl = document.getElementById('loadFill');
   if (!window.SKY_DATA) {
@@ -29,7 +48,10 @@
     server: api, storage: SA.Storage,
     getSave: () => game.profile,
     // присланное сохранение — в хранилище и перезагрузка; флаг — чтобы game.save() при закрытии страницы его не затёр
-    applySave: (save) => { cloudApplying = true; SA.Wallet.adopt(); SA.Storage.set('skyarc2d_save', JSON.stringify(save)); location.reload(); },
+    applySave: (save) => {
+      if (!SA.Profile.put(SA.Storage, JSON.stringify(save))) { ui.saveFailed(); return; }   // не записалось — остаёмся на прежнем
+      cloudApplying = true; SA.Wallet.adopt(); location.reload();
+    },
   });
   // вход: Google или гость (без сервера и client ID — все гости, выбор не показывается)
   SA.Auth.init({ storage: SA.Storage, clientId: D.sys.net && D.sys.net.googleClientId, onSignOut: () => { game.profile.zcoin = 0; SA.Wallet.adopt(); game.save(); } });
@@ -42,7 +64,7 @@
       ui.toast(status === 'short' ? SA.T('Часть zCoin уже потрачена в другом приложении — баланс обновлён') : SA.T('zCoin обновлены с общего счёта: ') + (diff > 0 ? '+' : '') + diff);
     },
   });
-  game.save = function () { if (cloudApplying) return; saveLocal(); SA.Cloud.push(); SA.Wallet.sync(); };
+  game.save = function () { if (cloudApplying || !saveLocal()) return false; SA.Cloud.push(); SA.Wallet.sync(); return true; };
   // при запуске: в облаке новее (играли на другом устройстве) — на заставке применяем сразу, позже только сообщаем
   SA.Cloud.pull().then((r) => { if (r && game.scene === 'title') SA.Cloud.apply(r); else if (r) ui.toast(SA.T('В облаке есть более новое сохранение. Загрузить его можно в настройках.')); if (!r) SA.Wallet.sync(true); });
 
@@ -132,18 +154,20 @@
     let resume = null; try { resume = sessionStorage.getItem('skyarc2d_resume'); sessionStorage.removeItem('skyarc2d_resume'); } catch (e) { /* приватный режим */ }
     if (resume === 'lang') whenReady(() => { game.startHub(); ui.setTab = 'lang'; ui.panelSettings(); });
     else { ui.showTitle(() => whenReady(() => game.startHub())); ui.showSplash(); }
+    ui.loadNote = SA.Profile.loadNote();   // сохранение было повреждено — сказать игроку (окно откроет ui.frame)
     let last = performance.now(), errors = 0, fpsN = 0, fpsT = last;
     const fpsEl = document.createElement('div'); fpsEl.id = 'fpsBox'; document.body.appendChild(fpsEl);
     // Медленное устройство: больше половины кадров за 3 секунды идут в полтора раза дольше нормы — холст мельче (renderer.lowerQuality)
     const t0 = last; let qT = 0, qN = 0, qSlow = 0;
-    // Не чаще 60 кадров/с (30 — «экономия батареи»; 10 — на паузе и в окнах): на экранах 90–120 Гц
-    // иначе кадров вдвое больше, и телефон греется. Ошибка в кадре не останавливает цикл.
+    // Не чаще частоты из настроек (10 — на паузе и в окнах): иначе на экранах 90–144 Гц кадров вдвое больше,
+    // и телефон греется. Ошибка в кадре не останавливает цикл.
+    const due = frameLimiter();
     function loop(now) {
       requestAnimationFrame(loop);
       const st = game.profile.settings, w = game.world;
       const idle = !w || (w.paused && !w.coopHost && !w.coopGuest) || SA.Mobile.portraitBlocked();
       const fps = idle ? 10 : ui.fps();   // частота из настроек: 30–120 (выше, чем умеет экран, не будет)
-      if (now - last < 1000 / fps - 2) return;
+      if (!due(now, fps)) return;
       const gap = now - last, dt = Math.min(0.05, gap / 1000);
       last = now;
       // счётчик FPS (Настройки → Основное → «Показывать FPS»): раз в полсекунды

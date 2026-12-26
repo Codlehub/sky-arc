@@ -219,7 +219,7 @@ SA.Stations = (function () {
     const rnd = rng || { pick: (a) => a[Math.floor(Math.random() * a.length)], next: Math.random };
     const id = pickWeapon(rnd, info.floor, info.rarity);
     pr.items = pr.items.filter((i) => !uids.includes(i.uid));
-    const inst = PF().addWeaponDrop(pr, id, PF().rollWeapon(id, () => rnd.next()), info.temp);
+    const inst = PF().addWeaponDrop(pr, id, PF().rollWeapon(id, () => rnd.next()), info.temp, true);   // два ушли, одно пришло: место есть всегда
     return { id, inst };
   }
 
@@ -283,6 +283,7 @@ SA.Stations = (function () {
   function luckSpin(pr, rnd) {
     rnd = rnd || Math.random;
     if (pr.coins < LUCK_PRICE) return { err: SA.T('Не хватает монет') };
+    if (pr.items.length >= PF().INV_CAP) return { err: SA.T('Склад полон — продайте лишнее у торговца') };   // может выпасть оружие
     pr.coins -= LUCK_PRICE;
     const D = data(), floor = PF().maxFloorUnlocked(pr), r = rnd() * 100, out = [];
     const rng = { pick: (a) => a[Math.floor(rnd() * a.length)], next: rnd };

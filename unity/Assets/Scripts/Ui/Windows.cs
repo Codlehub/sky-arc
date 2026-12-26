@@ -64,11 +64,19 @@ public sealed class SummaryModel {
   public Action OnRetry;
 }
 
+// Сообщение с кнопками: «Не удалось сохранить», «Сохранение восстановлено».
+public sealed class NoteModel {
+  public string Title = "", Text = "";
+  public string[] Labels, Kinds;      // подписи и вид кнопок
+  public Action<int> OnPick;          // номер кнопки; окно к этому времени уже закрыто
+}
+
 public sealed class Windows {
   readonly Kit K;
-  public string Open;                 // crystal | reward | blessing | pause | defeat | victory | ask | null
+  public string Open;                 // crystal | reward | blessing | pause | defeat | victory | ask | note | null
   public bool Modal;                  // закрыть можно только выбором
   CrystalModel crystal; ChoiceModel choice; PauseModel pause; SummaryModel summary;
+  NoteModel note;
   string askText, askYes; Action askOnYes, askOnNo;
   public Action OnClose;              // окно закрыто (игра снимает паузу)
   public Action<string> Sound;
@@ -81,6 +89,7 @@ public sealed class Windows {
   public void ShowPause(PauseModel m) { pause = m; Open = "pause"; Modal = false; }
   public void ShowSummary(SummaryModel m, bool defeat) { summary = m; Open = defeat ? "defeat" : "victory"; Modal = false; }
   public void Ask(string text, string yes, Action onYes, Action onNo) { askText = text; askYes = yes; askOnYes = onYes; askOnNo = onNo; Open = "ask"; Modal = true; }
+  public void ShowNote(NoteModel m) { note = m; Open = "note"; Modal = true; }
   public void Close() { Open = null; Modal = false; if (OnClose != null) OnClose(); }
   // «Назад» (Esc, кнопка Android): закрыть, если можно. true — нажатие обработано.
   public bool Back() {
@@ -102,6 +111,7 @@ public sealed class Windows {
       case "pause": Pause(); break;
       case "defeat": case "victory": Summary(); break;
       case "ask": AskBox(); break;
+      case "note": NoteBox(); break;
     }
     // нажатия, не попавшие в кнопки: по окну — ничего, мимо окна — закрыть (кроме модальных)
     if (Open != null) K.Click("_panel", lastPanel);
@@ -478,6 +488,25 @@ public sealed class Windows {
       if (K.Button("retry", new Box(x, by - 52, iw, 44), m.Retry, "go", false, 19)) { var f = m.OnRetry; Open = null; Modal = false; if (f != null) f(); return; }
     }
     if (K.Button("tohub", new Box(x, by, iw, 44), T("В хабе"), "tan", false, 19)) Close();
+  }
+
+  // ---------- сообщение с кнопками ----------
+  void NoteBox() {
+    var m = note; int n = m.Labels.Length;
+    double w = Math.Min(560, K.Vw - 40), iw = w - 48, lh = 22;
+    double th = K.ParaHeight(m.Text, iw, K.Hand(17, 500), lh);
+    var b = Panel(w, 74 + th + 16 + n * 50 + 14);
+    double x = b.X + 24, y = b.Y + 74 + th + 16;
+    K.Label(m.Title, b.Cx, b.Y + 36, K.Hand(22, 800), Kit.Text, "center", "middle");
+    K.Para(m.Text, x, b.Y + 66, iw, K.Hand(17, 500), lh, Kit.Text, "center");
+    for (int i = 0; i < n; i++, y += 50)
+      if (K.Button("note_" + i, new Box(x, y, iw, 42), m.Labels[i], m.Kinds[i], false, 17)) {
+        if (Sound != null) Sound("click");
+        Open = null; Modal = false;
+        m.OnPick(i);
+        if (Open == null && OnClose != null) OnClose();
+        return;
+      }
   }
 
   // ---------- вопрос ----------

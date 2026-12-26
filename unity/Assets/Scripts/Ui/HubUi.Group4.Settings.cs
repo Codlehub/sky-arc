@@ -334,9 +334,9 @@ public sealed partial class HubUi {
       // как ProfileService.Load: закрыли во время забега — правила поражения
       if (p.RunBackup != null) PF.EndRun(p, false);
       PF.ApplyDev(p);
-      Game.Profile = p; Game.Save();
+      Game.Profile = p; bool ok = Game.Save();
       Close(); Game.StartHub();
-      Say(T("Сохранение загружено"));
+      Say(ok ? T("Сохранение загружено") : T("Не удалось сохранить"));
     });
   }
 
