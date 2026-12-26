@@ -506,10 +506,14 @@ body.aim-manual #game { cursor: none; }
   .tflag { width: 48px; height: 42px; }
   .fitem, .vslot .btn { min-height: 44px; }
 }
-/* телефон в горизонтали (низкий экран): меню — рядом со шкалами, заголовок уровня — под ним, мини-карта компактнее */
+/* телефон в горизонтали (низкий экран): меню не закрывает шкалы героя (они до 206px шириной, до 56px высотой) — в лобби и городе ряд
+   кнопок под шкалами, в забеге одна кнопка справа от них; заголовок уровня — рядом, мини-карта компактнее */
 @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
-  .menucol { position: fixed; left: calc(max(10px, env(safe-area-inset-left)) + 162px); top: 8px; gap: 5px; }
+  .menucol { position: fixed; left: calc(max(10px, env(safe-area-inset-left)) + 214px); top: 8px; gap: 5px; }
+  #hud[data-scene="hub"] .menucol { left: max(10px, env(safe-area-inset-left)); top: 68px; }
   .hud-tc { left: calc(max(10px, env(safe-area-inset-left)) + 162px); right: 132px; top: 58px; width: auto; transform: none; }
+  #hud[data-scene="hub"] .hud-tc { left: calc(max(10px, env(safe-area-inset-left)) + 200px); }
+  #hud[data-scene="hub"] #partyFrames { margin-top: 50px; }
   .ls { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   #minimap { width: 112px; height: 74px; }
   .mapbox { position: relative; }

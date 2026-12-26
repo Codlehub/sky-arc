@@ -44,6 +44,11 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
   string sceneMusic;
   Enemy boss;
   public Enemy Boss { get { return boss; } set { boss = value; } }
+  // Бой с боссом: от входа на арену (босс появляется через секунду) до его смерти; у гостя кооператива — от появления босса.
+  bool BossFight { get {
+    var d = world != null ? world.Dungeon : null; var a = d != null ? d.Active : null;
+    return (boss != null && !boss.Dead) || (a != null && a.Boss && !a.Early && !(d.Boss != null && d.Boss.Dead));
+  } }
   Canvas miniBase, mini, miniFog;
   int miniFogVer; Dungeon miniFogDg;
   double miniT;
@@ -563,10 +568,11 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
       switch (ev.Type) {
         case "sfx": audio.Play(ev.Name); break;
         case "msg": hud.Toast(ev.Text); break;
-        case "banner": if (ev.Small) hud.Toast("✪ " + ev.Text + (string.IsNullOrEmpty(ev.Sub) ? "" : " — " + ev.Sub)); else hud.Banner(ev.Text, ev.Sub, ev.BossFlag); break;
+        // в бою с боссом «Фаза 2» — подсказка вне очереди, а не баннер на весь экран
+        case "banner": if (ev.Small || (!ev.BossFlag && BossFight)) hud.Toast("✪ " + ev.Text + (string.IsNullOrEmpty(ev.Sub) ? "" : " — " + ev.Sub), !ev.Small); else hud.Banner(ev.Text, ev.Sub, ev.BossFlag); break;
         case "pickup": Pickup(ev); break;
         case "levelUp": hud.Toast(T("Уровень ") + Js.Str(ev.LevelUp) + "! " + T("HP и сила выросли")); break;
-        case "bossStart": audio.Music(world != null && world.Level != null && world.Mode != "abyss" ? "f" + Js.Str(world.Level.Floor) + "b" : "boss"); boss = ev.Boss; break;
+        case "bossStart": audio.Music(world != null && world.Level != null && world.Mode != "abyss" ? "f" + Js.Str(world.Level.Floor) + "b" : "boss"); boss = ev.Boss; hud.HideBanner(); break;
         case "heroHit": if (ev.Armor) hud.ArmorHit(); break;
         case "roomClear": hubUi.GuideEvent(ev); break;
       }
@@ -795,7 +801,7 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
     var w = world;
     if (w == null) return s;
     var p = w.Player; var pr = game.Profile; var S = D.Sys;
-    s.Scene = w.Kind;
+    s.Scene = w.Kind; s.BossFight = BossFight;
     s.Hp = p.Hp; s.MaxHp = p.MaxHp; s.Armor = p.Armor; s.MaxArmor = p.MaxArmor; s.Stamina = p.Stamina; s.StaminaMax = World.STAMINA_MAX;
     double lv = ProfileService.HeroLevel(pr);
     s.Level = (int)lv; s.XpFrac = ProfileService.HeroXp(pr) / ProfileService.XpNeed(lv);
@@ -805,13 +811,14 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
     if (w.Dungeon != null) {
       var pg = w.Dungeon.Progress();
       if (w.Mode == "abyss") { s.Progress = T("Глубина ") + Js.Str(pg.Depth); s.Sub = w.Dungeon.Finished ? T("Портал: выйти с добычей или идти глубже") : ""; }
-      else { s.Progress = Js.Str(pg.Cleared) + "/" + Js.Str(pg.Total); s.Sub = pg.Boss ? T("Уровень пройден — войдите в портал") : pg.Ready ? T("Арена босса открыта") : ""; }
+      else { s.Progress = Js.Str(pg.Cleared) + "/" + Js.Str(pg.Total); s.Sub = pg.Boss ? T("Уровень пройден — войдите в портал") : pg.Ready && !s.BossFight ? T("Арена босса открыта") : ""; }
       if (w.Weather != null) s.Weather = S.Weather[w.Weather].Name + (w.Tide != null ? T(" · прилив: ") + D.Elements[w.Tide].Name : "");
     } else if (pr.Stats.Runs == 0) s.Sub = UnityInput.HasTouch ? T("Подойдите к кристаллу и нажмите кнопку атаки") : T("Подойдите к кристаллу и нажмите J или E");
-    if (p.Down && !p.Dead) s.Sub = T("Вы упали — союзник поднимет вас за 4 с");
+    s.SubDown = p.Down && !p.Dead;
+    if (s.SubDown) s.Sub = T("Вы упали — союзник поднимет вас за 4 с");
     hubUi.GuideTouch = UnityInput.HasTouch; hubUi.TouchDevice = UnityInput.HasTouch;
     string gbtn; string gs = hubUi.GuideTick(w, pr, p, out gbtn);
-    if (gs != null && !(p.Down && !p.Dead)) { s.Sub = gs; s.SubGuide = true; }
+    if (gs != null && !s.SubDown) { s.Sub = gs; s.SubGuide = true; }
     s.GuideBtn = gbtn;
     if (guideInfo != null) { s.MenuHeroes = guideInfo.Heroes; s.MenuPets = guideInfo.Pets; s.MenuQuests = guideInfo.Quests; s.MenuElements = guideInfo.Elements; s.Zpill = guideInfo.Zpill; }
     // союзники
@@ -840,6 +847,7 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
       else s.Prompt = T("Действие");
     }
     // босс
+    if (boss != null && boss.Dead) { boss = null; audio.Music(sceneMusic); }
     if (boss != null) {
       s.BossName = boss.Name; s.BossFrac = Math.Max(0, boss.Hp / boss.MaxHp);
       string info = T("Стихия: ") + D.Elements[boss.El].Name;
@@ -850,7 +858,6 @@ public sealed class SkyArcGame : SkyArcView, IGameUI {
       if (boss.VulnTime > 0) info += T(" · УЯЗВИМ");
       if (boss.ShieldTime > 0) info += T(" · ЩИТ");
       s.BossInfo = info;
-      if (boss.Dead) { boss = null; audio.Music(sceneMusic); }
     }
     // мини-карта — 8 раз в секунду
     miniT -= Time.unscaledDeltaTime;

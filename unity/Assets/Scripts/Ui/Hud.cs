@@ -19,7 +19,8 @@ public sealed class HudState {
   public double Coins, Zcoins, Shards;
   public bool ShowShards;
   public string Title = "", Sub = "", Progress = "", Weather = "";
-  public bool SubGuide;
+  public bool SubGuide, SubDown;        // строка обучения; «Вы упали»
+  public bool BossFight;                // бой с боссом: верх экрана — только ему, сообщения и Sub — слева внизу
   public string BossName, BossInfo;     // BossName == null — полосы босса нет
   public double BossFrac;
   public IImage SkillIcon, UltIcon, WeaponIcon, NextWeaponIcon, UseIcon;
@@ -64,6 +65,12 @@ public sealed partial class Hud {
   readonly List<string> msgQ = new List<string>();
   string msgNow; double msgT, msgFade; bool msgOut;
   string bannerText, bannerSub; bool bannerBoss; double bannerT;
+  // подсказки боя с боссом: слева внизу, над джойстиком, до трёх сразу (вместе со строкой цели)
+  sealed class Hint { public string Text, Font; public double T, Fade, W, H, Lh, MaxW; public bool Out; public List<string> Lines; }
+  readonly List<Hint> low = new List<Hint>();
+  Hint goal;
+  double vitR, vitB, coinsL, miniL, bossB;   // границы шкал героя, монет, мини-карты и полосы босса в этом кадре
+  bool Phone { get { return Touch && K.Vh < 600; } }   // телефон: по высоте всегда 540 точек (SkyArcView.Fit), планшет — больше
   sealed class Pick { public IImage Icon; public string Text, Color; public bool Temp; public double T; }
   readonly List<Pick> picks = new List<Pick>();
 
@@ -76,13 +83,14 @@ public sealed partial class Hud {
   public bool BannerActive { get { return bannerT > 0; } }
 
   public bool Quiet;      // снимки магазина: без всплывающих сообщений
-  public void Toast(string text) {
+  public void Toast(string text, bool first = false) {   // first — вне очереди (фаза босса)
     if (string.IsNullOrEmpty(text) || Quiet) return;
-    if (msgNow == text || msgQ.Contains(text)) return;
-    msgQ.Add(text);
-    if (msgQ.Count > 5) msgQ.RemoveRange(0, msgQ.Count - 5);
+    if (msgNow == text || msgQ.Contains(text) || low.Exists((h) => h.Text == text)) return;
+    if (first) msgQ.Insert(0, text); else msgQ.Add(text);
+    if (msgQ.Count > 5) msgQ.RemoveRange(first ? 5 : 0, msgQ.Count - 5);
   }
   public void Banner(string text, string sub, bool boss) { bannerText = text; bannerSub = sub; bannerBoss = boss; bannerT = 2.3; }
+  public void HideBanner() { bannerT = 0; bannerText = null; }
   public void Pickup(IImage icon, string text, string color, bool temp) {
     picks.Add(new Pick { Icon = icon, Text = text, Color = color ?? "#ffffff", Temp = temp, T = 2.6 });
     while (picks.Count > 5) picks.RemoveAt(0);
@@ -102,8 +110,9 @@ public sealed partial class Hud {
     TopCenter(s); P("по центру");
     Actions(s, inp); P("кнопки боя");
     PromptAndCharge(s); P("подсказка");
-    Pickups(dt);
-    Messages(dt);
+    Pickups(s, dt);
+    Hints(s, dt);
+    if (!s.BossFight) Messages(dt);
     BannerDraw(dt); P("сообщения");
     Joystick(inp); P("джойстик");
     g.GlobalAlpha = 1;
@@ -128,6 +137,7 @@ public sealed partial class Hud {
     double rx = mx + ms - 16, rw = 24 + 3 + 158 + 34 + 24, rows = plates > 0 ? 3 : 2;
     double rh = Math.Max(52, 12 + 8 * (plates > 0 ? 1 : 0) + 15 + 17 + 4 * (rows - 1));
     double ry = cy - rh / 2;
+    vitR = rx + rw; vitB = Math.Max(ry + rh, my + ms) + 5;
     g.Save();
     g.FillStyle = "rgba(0,0,0,0.44)";   // тень ленты (drop-shadow 0 3px)
     g.BeginPath(); g.MoveTo(rx, ry + 3); g.LineTo(rx + rw, ry + 3); g.LineTo(rx + rw - 14, ry + rh + 3); g.LineTo(rx, ry + rh + 3); g.ClosePath(); g.Fill();
@@ -243,6 +253,7 @@ public sealed partial class Hud {
 
   void Party(HudState s) {
     double y = 17 + 58 + 14;
+    if (s.BossFight && Phone) { PartyRow(s, y); return; }
     foreach (var m in s.Party) {
       var g = K.G;
       double x = 10, w = 150, h = 30;
@@ -254,6 +265,21 @@ public sealed partial class Hud {
       g.GlobalAlpha = 1;
       y += h + 8;
     }
+    if (s.Party.Count > 0) vitB = y - 6;
+  }
+  // Бой с боссом на телефоне: отряд — в один ряд (портрет и здоровье), чтобы под ним поместились подсказки.
+  void PartyRow(HudState s, double y) {
+    double x = 10, w = 38, h = 38;
+    foreach (var m in s.Party) {
+      var g = K.G;
+      g.GlobalAlpha = m.Down ? 0.55 : 1;
+      K.Rect(new Box(x - 2, y - 2, w + 4, h + 4), Kit.Wd0); K.Rect(new Box(x, y, w, h), "rgba(31,20,12,0.85)");
+      if (m.Portrait != null && m.Portrait.Width > 0) { double k = 26.0 / Math.Max(m.Portrait.Width, m.Portrait.Height); g.DrawImage(m.Portrait, x + (w - m.Portrait.Width * k) / 2, y + 2, m.Portrait.Width * k, m.Portrait.Height * k); }
+      K.Rect(new Box(x + 3, y + 30, w - 6, 5), "#3d1a18"); K.Rect(new Box(x + 3, y + 30, (w - 6) * Math.Max(0, Math.Min(1, m.Frac)), 5), "#e8383b");
+      g.GlobalAlpha = 1;
+      x += w + 8;
+    }
+    if (s.Party.Count > 0) vitB = y + h + 2;
   }
 
   // ---------- справа сверху ----------
@@ -284,11 +310,13 @@ public sealed partial class Hud {
     string ct = Js.Str(s.Coins); double cw = K.Measure(ct, K.Pix(16)) + 4 + 22 + 7 + 12;
     var cb = new Box(x - cw, y + 2, cw, 30);
     K.Rect(new Box(cb.X - 2, cb.Y - 2, cb.W + 4, 34), "rgba(0,0,0,0.53)"); K.Rect(cb, "rgba(0,0,0,0.67)");
+    coinsL = cb.X - 2;
     Coin(cb.X + 4 + 11, cb.Cy, 10);
     K.Label(ct, cb.X + 4 + 22 + 7, cb.Cy, K.Pix(16), "#ffffff", "left", "middle");
     // мини-карта
     double mw = BigMap ? Math.Min(560, K.Vw * 0.7) : 176, mh = BigMap ? Math.Min(380, K.Vh * 0.6) : 120;
     var mb = new Box(right - mw, y + 34 + 6, mw, mh);
+    miniL = mb.X - 2;
     K.Rect(new Box(mb.X - 2, mb.Y - 2, mw + 4, mh + 4), "rgba(0,0,0,0.53)");
     K.Rect(mb, BigMap ? "rgba(5,4,10,0.9)" : "rgba(5,4,10,0.6)");
     if (s.Minimap != null) { g.ImageSmoothingEnabled = false; g.DrawImage(s.Minimap, mb.X, mb.Y, mw, mh); g.ImageSmoothingEnabled = true; }
@@ -330,6 +358,8 @@ public sealed partial class Hud {
 
   // ---------- сверху по центру ----------
   void TopCenter(HudState s) {
+    bossB = 0;
+    if (s.BossFight) { BossTop(s); return; }
     double cx = K.Vw / 2, y = 6;
     if (!string.IsNullOrEmpty(s.Title)) { K.Label(s.Title, cx, y, K.Pix(15), "#ffffff", "center", "top", "#000000", 2); y += 22; }
     if (!string.IsNullOrEmpty(s.Sub)) {
@@ -355,6 +385,27 @@ public sealed partial class Hud {
       K.Rect(new Box(bb.X, bb.Y, fw, 16 * 0.3), "#ff7070"); K.Rect(new Box(bb.X, bb.Y + 16 * 0.3, fw, 16 * 0.48), "#e0303a"); K.Rect(new Box(bb.X, bb.Y + 16 * 0.78, fw, 16 * 0.22), "#a01822");
       if (!string.IsNullOrEmpty(s.BossInfo)) K.Para(s.BossInfo, cx - w / 2 - 40, bb.B + 10, w + 80, K.Hand(15, 500), 18, "#f3e6d2", "center", "#000000");
     }
+  }
+
+  // Бой с боссом: сверху только его имя, здоровье и слабость — между шкалами героя и монетами; на телефоне мельче.
+  void BossTop(HudState s) {
+    if (s.BossName == null) return;
+    bool ph = Phone;
+    string fn = K.Pix(ph ? 12 : 14), fi = K.Hand(ph ? 13 : 15, 500);
+    double cx = K.Vw / 2, y = 6, nameH = ph ? 22 : 26, h = ph ? 11 : 16, lh = Math.Max(ph ? 16 : 18, Math.Ceiling((ph ? 13 : 15) * K.Fs * 1.2));
+    double left = cx - vitR, room = 2 * (Math.Min(left, coinsL - cx) - 14);   // свободная ширина в ряду монет
+    if (room < Math.Max(240, K.Measure(s.BossName, fn))) { y = 46; room = 2 * (Math.Min(left, miniL - cx) - 14); }   // тесно (много монет) — под ними
+    double w = Math.Max(120, Math.Min(room, Math.Min(420, K.Vw * 0.42)));
+    K.Label(s.BossName, cx, y + 2, fn, "#ffb3b3", "center", "top", "#000000", 2);
+    var bb = new Box(cx - w / 2, y + nameH, w, h);
+    K.Rect(new Box(bb.X - 6, bb.Y - 6, bb.W + 12, bb.H + 12), Kit.Wd0); K.Rect(new Box(bb.X - 4, bb.Y - 4, bb.W + 8, bb.H + 8), Kit.Tan);
+    K.Rect(new Box(bb.X - 2, bb.Y - 2, bb.W + 4, bb.H + 4), Kit.Wd0); K.Rect(bb, "#2a0d10");
+    double fw = w * Math.Max(0, Math.Min(1, s.BossFrac));
+    K.Rect(new Box(bb.X, bb.Y, fw, h * 0.3), "#ff7070"); K.Rect(new Box(bb.X, bb.Y + h * 0.3, fw, h * 0.48), "#e0303a"); K.Rect(new Box(bb.X, bb.Y + h * 0.78, fw, h * 0.22), "#a01822");
+    bossB = bb.B + 6;
+    if (string.IsNullOrEmpty(s.BossInfo)) return;
+    double iw = Math.Max(120, Math.Min(w + 80, 2 * (Math.Min(left, miniL - cx) - 8)));
+    bossB = bb.B + 9 + K.Para(s.BossInfo, cx - iw / 2, bb.B + 9, iw, fi, lh, "#f3e6d2", "center", "#000000");
   }
 
   // ---------- кнопки действий ----------
@@ -519,14 +570,15 @@ public sealed partial class Hud {
   }
 
   // ---------- находки, сообщения, баннер ----------
-  void Pickups(double dt) {
+  void Pickups(HudState s, double dt) {
     double y = K.Vh - 90;
     for (int i = picks.Count - 1; i >= 0; i--) {
       var p = picks[i];
       p.T -= dt;
       if (p.T <= 0) { picks.RemoveAt(i); continue; }
     }
-    for (int i = picks.Count - 1; i >= 0; i--) {
+    int max = !s.BossFight ? 5 : Phone ? 2 : 3;   // в бою с боссом добыча не доходит до подсказок
+    for (int i = picks.Count - 1; i >= 0 && i >= picks.Count - max; i--) {
       var p = picks[i];
       double a = p.T < 0.4 ? p.T / 0.4 : Math.Min(1, (2.6 - p.T) / 0.25);
       string f = K.Hand(16, 600), text = p.Text + (p.Temp ? T("  находка") : "");
@@ -540,6 +592,68 @@ public sealed partial class Hud {
       if (p.Temp) K.Label(T("находка"), b.X + 34 + K.Measure(p.Text + "  ", f), b.Cy, K.Hand(13, 600), "#ffd76a", "left", "middle");
       K.G.GlobalAlpha = 1;
     }
+  }
+
+  // Подсказки боя с боссом. Место держит и гаснущая подсказка — больше трёх не бывает. Если стопка дошла бы до полосы босса
+  // или рамок отряда, следующая ждёт. Бой кончился — подсказки гаснут, сообщения снова сверху.
+  const double HGAP = 8;
+  void Hints(HudState s, double dt) {
+    bool fight = s.BossFight;
+    if (!fight && low.Count == 0) { goal = null; return; }
+    double maxW = Math.Min(340, K.Vw * (Phone ? 0.36 : 0.3)), x = 12, bottom = Touch ? K.Vh * 0.7 - 72 : K.Vh - 204, top = Math.Max(vitB, bossB) + 6;
+    if (Touch && JoyFixed) {   // закреплённый джойстик стоит выше обычного — подсказки над ним, если там есть место
+      double r = 60 * JoyScale * JoyS, jt = N(LJoy["y"], 0.7) * K.Vh - r - 12;
+      if (N(LJoy["x"], 0.15) * K.Vw - r < x + maxW && jt < bottom && jt - top > 70) bottom = jt;
+    }
+    if (fight && msgNow != null) {   // показанное сверху до боя уходит вниз
+      if (!msgOut) low.Add(new Hint { Text = msgNow, T = msgT, Fade = msgFade });
+      msgNow = null;
+    }
+    for (int i = low.Count - 1; i >= 0; i--) {
+      var h = low[i];
+      h.T -= dt; h.Fade += dt;
+      if (!h.Out && (h.T <= 0 || !fight)) { h.Out = true; h.Fade = 0; }
+      if (h.Out && h.Fade > 0.35) low.RemoveAt(i);
+    }
+    if (!fight || string.IsNullOrEmpty(s.Sub)) goal = null;
+    else { if (goal == null || goal.Text != s.Sub) goal = new Hint { Text = s.Sub }; Fit(goal, maxW, s.SubDown ? 700 : 500); }
+    int max = goal != null ? 2 : 3;
+    while (low.Count > max) low.RemoveAt(0);
+    double sum = goal != null ? goal.H + HGAP : 0;
+    foreach (var h in low) { Fit(h, maxW, 500); sum += h.H + HGAP; }
+    if (sum - HGAP > bottom - top && low.Count + (goal != null ? 1 : 0) > 1) { var h = low[0]; if (!h.Out) { h.Out = true; h.Fade = 0; } }   // место сжалось (отряд, слабость в две строки)
+    while (fight && msgQ.Count > 0 && low.Count < max) {
+      var h = new Hint { Text = msgQ[0] }; Fit(h, maxW, 500);
+      if (sum > 0 && sum + h.H > bottom - top) break;
+      msgQ.RemoveAt(0);
+      h.T = Math.Min(5.2, 1.5 + h.Text.Length * 0.04) * (msgQ.Count > 1 ? 0.7 : 1);
+      low.Add(h); sum += h.H + HGAP;
+    }
+    double y = bottom - (sum - HGAP);
+    if (goal != null) {
+      HintBox(goal, x, y, 1, s.SubDown ? "rgba(106,20,32,0.95)" : "rgba(31,20,12,0.92)", s.SubDown ? "#ff7a7a" : s.SubGuide ? Kit.Gold : Kit.Wd3, s.SubDown ? "#ffffff" : Kit.Text);
+      y += goal.H + HGAP;
+    }
+    foreach (var h in low) {
+      HintBox(h, x, y, h.Out ? 1 - h.Fade / 0.35 : Math.Min(1, h.Fade / 0.2), "rgba(31,20,12,0.9)", Kit.Wd3, Kit.Text);
+      y += h.H + HGAP;
+    }
+  }
+  // Строки подсказки и её размер — один раз, пока не сменились ширина или размер текста.
+  void Fit(Hint h, double maxW, int weight) {
+    string f = K.Hand(14, weight);
+    if (h.Lines != null && h.Font == f && h.MaxW == maxW) return;
+    h.Font = f; h.MaxW = maxW; h.Lh = Math.Ceiling(14 * K.Fs * 1.2);
+    h.Lines = new List<string>(K.Wrap(h.Text, f, maxW - 20));
+    h.W = 0; foreach (var l in h.Lines) h.W = Math.Max(h.W, K.Measure(l, f));
+    h.W += 20; h.H = h.Lines.Count * h.Lh + 10;
+  }
+  void HintBox(Hint h, double x, double y, double a, string fill, string edge, string color) {
+    var b = new Box(x, y, h.W, h.H);
+    K.G.GlobalAlpha = Math.Max(0, Math.Min(1, a));
+    K.Rect(new Box(b.X - 2, b.Y - 2, b.W + 4, b.H + 4), Kit.Wd0); K.Rect(b, fill); K.Border(b, 2, edge);
+    for (int i = 0; i < h.Lines.Count; i++) K.Label(h.Lines[i], b.X + 10, b.Y + 5 + i * h.Lh, h.Font, color, "left", "top");
+    K.G.GlobalAlpha = 1;
   }
 
   void Messages(double dt) {

@@ -158,7 +158,26 @@ body.caps #hud[data-scene="dungeon"] .act .cap { display: block; }
   .lvtag { bottom: auto; top: 56px; }
   /* сообщение встаёт на место строки цели, когда той нет */
   body:has(#lvlSub.hidden) #toasts { top: 58px; }
+  body #hud[data-scene="hub"] ~ #toasts { top: 118px; }   /* в лобби и городе — ниже ряда кнопок под шкалами героя */
 }
+/* ---------- бой с боссом: верх экрана — только ему; подсказки (до трёх) — слева внизу, над джойстиком ---------- */
+#hints { position: fixed; left: max(10px, env(safe-area-inset-left)); bottom: 200px; z-index: 5; width: min(340px, 30vw); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
+#hints .toast, #hints .ls { text-align: left; font-size: calc(14px * var(--fs)); line-height: 1.2; padding: 5px 10px; }
+#hints .ls.down { background: #6a1420f2; box-shadow: 0 0 0 2px var(--wd0), inset 0 0 0 2px #ff7a7a; color: #fff; font-weight: 700; }
+#bossBar { margin-left: 10px; margin-right: 10px; }   /* не касается шкал героя на окне около 1024px */
+body.boss-fight #pickups .pick:nth-last-child(n+4) { display: none; }   /* добыча не доходит до подсказок */
+@media (hover: none) and (pointer: coarse) { #hints { bottom: calc(30vh + 66px); } }
+@media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+  #hints { width: min(250px, 42vw); gap: 4px; }
+  #hints .toast, #hints .ls { font-size: calc(11px * var(--fs)); padding: 3px 8px; }
+  .bn { font-size: calc(11px * var(--fs)); } .bbar { height: 9px; margin: 5px 6px; } .be { font-size: calc(11px * var(--fs)); line-height: 1.2; } #bossBar { margin: 0; }
+  body.boss-fight #pickups .pick:nth-last-child(n+3) { display: none; }
+  /* рамки отряда — в один ряд (портрет и здоровье), чтобы под ними поместились подсказки */
+  body.boss-fight #partyFrames { flex-direction: row; }
+  body.boss-fight #partyFrames .pf { width: 36px; box-sizing: border-box; padding: 3px; flex-direction: column; gap: 3px; }
+  body.boss-fight #partyFrames .pf img { width: 24px; height: 22px; } body.boss-fight #partyFrames .pf > div { flex: none; width: 100%; } body.boss-fight #partyFrames .pfn { display: none; }
+}
+@media (hover: none) and (pointer: coarse) and (max-height: 340px) { #hints { bottom: calc(30vh + 40px); } }   /* самые низкие экраны: слабость босса — в две строки */
 /* окно кристалла на низком экране: всё главное — без прокрутки */
 .cx-carry .gearrow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
 .cx-carry .gearrow .gchips { margin-top: 0; }
@@ -372,6 +391,8 @@ body.showfps #fpsBox { display: block; }
 /* пока ведёт бот, джойстик и боевые кнопки не нужны игроку — приглушены */
 body.touring #actions, body.touring #joy { opacity: 0.6; }
 body.touring #lvlSub { visibility: hidden; }
+/* игра на паузе (окно или расстановка кнопок): плашка не закрывает кнопки; время показа тоже стоит, после паузы она вернётся */
+body.panel-open .tour-box, body.layout-edit .tour-box { display: none; }
 
 /* Главная страница входа (как страница события): меню сверху, название по центру, герои в дыму, большое «ИГРАТЬ» внизу,
    слева — вторая кнопка, справа — прогресс и «Выйти из игры». Сцена (фон, кот, герои, дым, код за «ИГРАТЬ») — titleAnim. */

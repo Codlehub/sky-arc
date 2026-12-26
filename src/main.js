@@ -132,7 +132,7 @@
     let resume = null; try { resume = sessionStorage.getItem('skyarc2d_resume'); sessionStorage.removeItem('skyarc2d_resume'); } catch (e) { /* приватный режим */ }
     if (resume === 'lang') whenReady(() => { game.startHub(); ui.setTab = 'lang'; ui.panelSettings(); });
     else { ui.showTitle(() => whenReady(() => game.startHub())); ui.showSplash(); }
-    let last = performance.now(), errors = 0, fpsN = 0, fpsT = last;
+    let last = performance.now(), late = 0, errors = 0, fpsN = 0, fpsT = last;
     const fpsEl = document.createElement('div'); fpsEl.id = 'fpsBox'; document.body.appendChild(fpsEl);
     // Медленное устройство: больше половины кадров за 3 секунды идут в полтора раза дольше нормы — холст мельче (renderer.lowerQuality)
     const t0 = last; let qT = 0, qN = 0, qSlow = 0;
@@ -143,8 +143,14 @@
       const st = game.profile.settings, w = game.world;
       const idle = !w || (w.paused && !w.coopHost && !w.coopGuest) || SA.Mobile.portraitBlocked();
       const fps = idle ? 10 : ui.fps();   // частота из настроек: 30–120 (выше, чем умеет экран, не будет)
-      if (now - last < 1000 / fps - 2) return;
-      const gap = now - last, dt = Math.min(0.05, gap / 1000);
+      // Экран показывает кадры только в свои такты (165 Гц — раз в 6 мс), поэтому кадр всегда чуть позже срока. Опоздание (late)
+      // засчитывается следующему кадру: в среднем выходит ровно fps. Без этого 60 на экране 165 Гц превращались в 55, на 90 Гц — в 45.
+      // Экран с почти той же частотой (до 3%) — рисуем каждый такт, без пропусков.
+      const step = 1000 / fps, gap = now - last;
+      if (gap + late < step - 2 && gap < step * 0.97) return;
+      late = Math.max(-2, gap + late - step);
+      if (late > step) late = 0;   // долгая задержка (медленное устройство, свёрнутая игра) не навёрстывается
+      const dt = Math.min(0.05, gap / 1000);
       last = now;
       // счётчик FPS (Настройки → Основное → «Показывать FPS»): раз в полсекунды
       fpsN++; if (now - fpsT >= 500) { if (st.showFps) fpsEl.textContent = Math.round(fpsN * 1000 / (now - fpsT)) + ' FPS'; fpsN = 0; fpsT = now; }

@@ -173,7 +173,7 @@ public static class ChecksGroup4 {
     var now0 = U.NowMs; var rnd0 = U.RandomSource;
     try {
       SelfCheck();
-      Vending(); Forge(); Statue(); Events(); Camp(); Trial(); Settings(); TourFlow(); JoyRelease();
+      Vending(); Forge(); Statue(); Events(); Camp(); Trial(); Settings(); TourFlow(); JoyRelease(); BossHints();
     } catch (Exception e) {
       fails++; Console.WriteLine("FAIL исключение: " + e.GetType().Name + ": " + e.Message + "\n" + e.StackTrace);
     }
@@ -200,6 +200,52 @@ public static class ChecksGroup4 {
     fr(new List<Ptr> { new Ptr { Id = 3, X = 200, Y = 500, Pressed = true, Held = true } });
     var d = fr(new List<Ptr> { new Ptr { Id = 3, X = 200, Y = 420, Held = true } });
     Ok(d.JoyActive && d.MoveY < -0.5, "джойстик: новое касание снова управляет", Js.Str(d.MoveY));
+  }
+
+  // ---------- бой с боссом: верх экрана — только ему, подсказки — слева внизу, не больше трёх сразу ----------
+  static void BossHints() {
+    foreach (var scr in new[] { new[] { 960, 540, 1 }, new[] { 1280, 800, 1 }, new[] { 1280, 720, 0 } }) {
+      int W = scr[0], H = scr[1]; string at = W + "×" + H + (scr[2] == 1 ? " касание" : "") + ": ";
+      var hud = new Hud(kit) { Touch = scr[2] == 1 };
+      var s = new HudState { Scene = "dungeon", Hp = 80, MaxHp = 100, Title = "ЗАГОЛОВОК", BossFight = true, BossName = "БОСС", BossInfo = "Стихия: Тьма", BossFrac = 0.5 };
+      var text = new List<string>(); var tx = new List<double>(); var ty = new List<double>();
+      Action<double> fr = (dt) => {
+        text.Clear(); tx.Clear(); ty.Clear(); kit.Ptrs.Clear();
+        kit.Begin(screen.GetContext(), W, H, 1, 1.15);
+        SkyArc.Gfx.Ctx.Log = (l) => {
+          int a = l.IndexOf("fillText("); if (a < 0) return;
+          string q = l.Substring(a + 9).TrimEnd(')'); int c2 = q.LastIndexOf(','), c1 = q.LastIndexOf(',', c2 - 1);
+          text.Add(q.Substring(0, c1)); tx.Add(Js.Num(q.Substring(c1 + 1, c2 - c1 - 1))); ty.Add(Js.Num(q.Substring(c2 + 1)));
+        };
+        try { hud.Frame(s, dt); } finally { SkyArc.Gfx.Ctx.Log = null; }
+        kit.End();
+      };
+      Func<string, int> idx = (t) => text.FindIndex((x) => x.Contains(t));
+      Func<int> shown = () => text.Count((x) => x.Contains("совет-"));
+      hud.Toast("совет-до боя"); s.BossFight = false; fr(0.1); fr(0.1);
+      Ok(idx("ЗАГОЛОВОК") >= 0 && idx("совет-до") >= 0 && ty[idx("совет-до")] < 130, at + "до боя заголовок и сообщение сверху");
+      s.BossFight = true; fr(0.1);
+      Ok(idx("ЗАГОЛОВОК") < 0 && idx("БОСС") >= 0, at + "в бою сверху босс, без названия уровня");
+      Ok(idx("совет-до") >= 0 && tx[idx("совет-до")] < W * 0.4 && ty[idx("совет-до")] > 200, at + "сообщение, показанное до боя, ушло вниз влево");
+      for (int i = 1; i <= 4; i++) hud.Toast("совет-" + i);
+      hud.Toast("совет-фаза", true);
+      int max = 0, phaseAt = -1, twoAt = -1; bool left = true;
+      for (int f = 0; f < 900; f++) {
+        fr(1 / 60.0); max = Math.Max(max, shown());
+        for (int i = 0; i < text.Count; i++) if (text[i].Contains("совет-") && (tx[i] > W * 0.4 || ty[i] < 90 || ty[i] > H * 0.72)) left = false;
+        if (phaseAt < 0 && idx("совет-фаза") >= 0) phaseAt = f;
+        if (twoAt < 0 && idx("совет-2") >= 0) twoAt = f;
+      }
+      Ok(max == 3, at + "в бою не больше трёх подсказок сразу", Js.Str(max));
+      Ok(left, at + "подсказки боя — слева, над джойстиком и ниже босса");
+      Ok(phaseAt == 0 && twoAt > 0, at + "смена фазы — вне очереди");
+      Ok(shown() == 0, at + "все подсказки показаны и погасли");
+      s.Sub = "совет-цель"; for (int i = 5; i <= 8; i++) hud.Toast("совет-" + i);
+      max = 0; for (int f = 0; f < 60; f++) { fr(1 / 60.0); max = Math.Max(max, shown()); }
+      Ok(max == 3 && tx[idx("совет-цель")] < W * 0.4, at + "строка цели — одна из трёх подсказок", Js.Str(max));
+      s.BossFight = false; s.BossName = null; s.Sub = ""; for (int f = 0; f < 30; f++) fr(1 / 60.0);
+      Ok(shown() == 1 && ty[idx("совет-")] < 130 && idx("ЗАГОЛОВОК") >= 0, at + "после боя — снова одно сообщение сверху", Js.Str(shown()));
+    }
   }
 
   // ---------- обучение-демо первого входа (Core/Tour.cs, как tools/tour_test.js) ----------

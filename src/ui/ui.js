@@ -20,7 +20,7 @@ SA.UI = (function () {
     this.el = {
       hud: $('#hud'), hp: $('#hpFill'), hpText: $('#hpText'), xp: $('#xpRing'), lvl: $('#lvl'), name: $('#heroName'),
       portrait: $('#portrait'), coins: $('#coins'), zcoins: $('#zcoins'), shards: $('#shards'), shardBox: $('#shardBox'), party: $('#partyFrames'), title: $('#lvlTitle'), sub: $('#lvlSub'), bossBar: $('#bossBar'), bossFill: $('#bossFill'),
-      bossName: $('#bossName'), bossEl: $('#bossEl'), mini: $('#minimap'), prompt: $('#prompt'), toast: $('#toasts'), banner: $('#banner'),
+      bossName: $('#bossName'), bossEl: $('#bossEl'), mini: $('#minimap'), prompt: $('#prompt'), toast: $('#toasts'), hints: $('#hints'), banner: $('#banner'),
       panel: $('#panel'), panelBox: $('#panelBox'), pickups: $('#pickups'), progress: $('#progress'), charge: $('#chargeBar'),
       skillBtn: $('#btnSkill'), ultBtn: $('#btnUlt'), potBtn: $('#btnPotion'), dodgeBtn: $('#btnDodge'), atkBtn: $('#btnAttack'), swapBtn: $('#btnSwap'), useIcon: $('#useIcon'),
       menuBtn: $('#btnMenu'), skillIcon: $('#skillIcon'), ultIcon: $('#ultIcon'), ultSec: $('#ultSec'), ultFill: $('#ultFill'), swapIcon: $('#swapIcon'),
@@ -103,7 +103,7 @@ SA.UI = (function () {
     this.el.hud.classList.remove('hidden');
     this.el.hud.dataset.scene = kind;
     this.el.bossBar.classList.add('hidden');
-    this.boss = null;
+    this.boss = null; this.setBossFight(false);
     this.buildMinimap(world);
     const hero = world.player.hero;
     this.el.portrait.src = this.D.sprites[hero.sprite].frames.down.src;
@@ -126,11 +126,11 @@ SA.UI = (function () {
       switch (ev.type) {
         case 'sfx': SA.Audio.play(ev.name); break;
         case 'msg': this.toast(ev.text); break;
-        case 'banner': if (ev.small) this.toast('✪ ' + ev.text + (ev.sub ? ' — ' + ev.sub : '')); else this.banner(ev.text, ev.sub, ev.boss); break;
+        case 'banner': if (ev.small || (!ev.boss && this.bossFight())) this.toast('✪ ' + ev.text + (ev.sub ? ' — ' + ev.sub : ''), !ev.small); else this.banner(ev.text, ev.sub, ev.boss); break;
         case 'pickup': this.pickup(ev); break;
         case 'levelUp': this.toast(SA.T('Уровень ') + ev.level + '! ' + SA.T('HP и сила выросли')); break;
         case 'roomClear': this.guideEvent(ev); break;
-        case 'bossStart': SA.Audio.music(this.world && this.world.level && this.world.mode !== 'abyss' ? 'f' + this.world.level.floor + 'b' : 'boss'); this.boss = ev.boss; this.el.bossBar.classList.remove('hidden'); this.el.bossName.textContent = ev.boss.name; break;
+        case 'bossStart': SA.Audio.music(this.world && this.world.level && this.world.mode !== 'abyss' ? 'f' + this.world.level.floor + 'b' : 'boss'); this.boss = ev.boss; this.el.bossBar.classList.remove('hidden'); this.el.bossName.textContent = ev.boss.name; this.hideBanner(); break;   // имя босса — уже над его шкалой
         case 'heroHit':
           if (ev.armor) { const r = this.el.arRow; r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); }
           break;
@@ -201,11 +201,13 @@ SA.UI = (function () {
       setW(el.querySelector('.pfb div'), 100 * Math.max(0, h.hp) / h.maxHp);
     });
     // цель и прогресс — одной строкой
+    const fight = this.bossFight();
+    this.setBossFight(fight);
     let sub = '', prog = '', wx = '';
     if (w.dungeon) {
       const pg = w.dungeon.progress(), abyss = w.mode === 'abyss';
       if (abyss) { prog = SA.T('Глубина ') + pg.depth; sub = w.dungeon.finished ? SA.T('Портал: выйти с добычей или идти глубже') : ''; }
-      else { prog = pg.cleared + '/' + pg.total; sub = pg.boss ? SA.T('Уровень пройден — войдите в портал') : pg.ready ? SA.T('Арена босса открыта') : ''; }
+      else { prog = pg.cleared + '/' + pg.total; sub = pg.boss ? SA.T('Уровень пройден — войдите в портал') : pg.ready && !fight ? SA.T('Арена босса открыта') : ''; }
       if (w.weather) wx = D.sys.weather[w.weather].name + (w.tide ? SA.T(' · прилив: ') + D.elements[w.tide].name : '');
     } else {
       const q = pr.quests.active;
@@ -223,7 +225,8 @@ SA.UI = (function () {
     // одна строка вверху: шаг обучения, иначе важная цель; пустая — скрыта
     const gs = this.guideTick(w, pr, p), line = gs && !(p.down && !p.dead) ? gs.text : sub;
     setT(this.el.sub, line);
-    setC(this.el.sub, 'hidden', !line); setC(this.el.sub, 'guide', !!gs && line === gs.text);
+    setC(this.el.sub, 'hidden', !line); setC(this.el.sub, 'guide', !!gs && line === gs.text); setC(this.el.sub, 'down', !!(p.down && !p.dead));
+    if (fight) this.fitHints();
     setT(this.el.progress, prog);
     setT(this.el.wx, wx); setC(this.el.wx, 'hidden', !wx);
     // кнопки и перезарядки
@@ -310,30 +313,68 @@ SA.UI = (function () {
 
   // Сообщения идут по одному в строке под верхним краем: очередь вместо стопки надписей посреди экрана.
   // Баннер (название уровня, босс) — первым; сообщения ждут, пока он уйдёт.
-  P.toast = function (text) {
+  // В бою с боссом верх экрана занят им: сообщения (и строка цели) — слева внизу, в #hints, не больше трёх сразу.
+  P.toast = function (text, first) {   // first — вне очереди (фаза босса)
     if (!text) return;
-    const q = this.msgQ || (this.msgQ = []);
-    if ((this.msgNow && this.msgNow.text === text) || q.includes(text)) return;   // повторы не копим
-    q.push(text);
-    if (q.length > 5) q.splice(0, q.length - 5);
+    const q = this.msgQ || (this.msgQ = []), on = this.msgOn || (this.msgOn = []);
+    if (on.some((m) => m.text === text) || q.includes(text)) return;   // повторы не копим
+    if (first) q.unshift(text); else q.push(text);
+    if (q.length > 5) q.splice(first ? 5 : 0, q.length - 5);
     this.msgNext();
   };
   P.msgNext = function () {
-    const q = this.msgQ;
-    if (this.msgNow || !q || !q.length) return;
-    const wait = (this.bannerUntil || 0) - performance.now();
+    const q = this.msgQ || [], on = this.msgOn || [];
     clearTimeout(this.msgT);
-    if (wait > 0) { this.msgT = setTimeout(() => this.msgNext(), wait + 60); return; }
-    const text = q.shift(), el = document.createElement('div');
-    el.className = 'toast'; el.textContent = text;
-    this.el.toast.appendChild(el);
-    this.msgNow = { text, el };
-    // время на чтение — по длине; при очереди листаем быстрее
-    const ms = Math.min(5200, 1500 + text.length * 40) * (q.length > 1 ? 0.7 : 1);
-    this.msgT = setTimeout(() => {
-      el.classList.add('out'); setTimeout(() => el.remove(), 350);
-      this.msgNow = null; this.msgNext();
-    }, ms);
+    while (q.length) {
+      const low = !this.panelOpen && this.bossFight();   // поверх окна (пауза, настройки) — как обычно, сверху
+      const wait = low ? 0 : (this.bannerUntil || 0) - performance.now();
+      if (wait > 0) { this.msgT = setTimeout(() => this.msgNext(), wait + 60); return; }
+      const same = on.filter((m) => m.low === low).length;
+      if (same >= (low ? this.hintMax() : 1)) return;
+      const text = q[0], el = document.createElement('div'), m = { text, el, low };
+      el.className = 'toast'; el.textContent = text;
+      (low ? this.el.hints : this.el.toast).appendChild(el);
+      if (low && same && this.hintsOver()) { el.remove(); return; }   // низкий экран: не помещается — ждёт, пока уйдёт предыдущая
+      q.shift(); on.push(m);
+      // время на чтение — по длине; при очереди листаем быстрее
+      const ms = Math.min(5200, 1500 + text.length * 40) * (q.length > 1 ? 0.7 : 1);
+      m.t = setTimeout(() => this.msgDrop(m), ms);
+    }
+  };
+  P.msgDrop = function (m) {
+    if (m.out) return;
+    m.out = true; clearTimeout(m.t); m.el.classList.add('out');
+    const free = () => { this.msgOn = this.msgOn.filter((x) => x !== m); this.msgNext(); };
+    if (!m.low) free();
+    setTimeout(() => { m.el.remove(); if (m.low) free(); }, 350);   // подсказка боя держит место, пока гаснет: больше трёх не бывает
+  };
+
+  // ---------- бой с боссом: верх экрана — только имя, здоровье и слабость босса ----------
+  // Идёт от входа на арену (босс появляется через секунду) до его смерти; у гостя кооператива — от появления босса.
+  P.bossFight = function () {
+    const d = this.world && this.world.dungeon, a = d && d.active;
+    return !!(this.boss && !this.boss.dead) || !!(a && a.boss && !a.early && !(d.boss && d.boss.dead));
+  };
+  P.hintMax = function () { return this.el.sub.classList.contains('hidden') ? 3 : 2; };   // строка цели — тоже подсказка
+  // Каждый кадр боя: сообщение, показанное сверху (до боя или в паузе), уходит вниз; лишнее — самое старое — гаснет.
+  P.fitHints = function () {
+    const on = this.msgOn || [];
+    if (!this.panelOpen) for (const m of on) if (!m.low && !m.out) { m.low = true; this.el.hints.appendChild(m.el); }
+    const low = on.filter((m) => m.low);
+    const all = low.length + (this.hintMax() < 3 ? 1 : 0);   // вместе со строкой цели
+    if (all > 3 || (all > 1 && low.length && this.hintsOver())) this.msgDrop(low[0]);
+  };
+  // Стопка подсказок доросла до полосы босса или рамок отряда?
+  P.hintsOver = function () {
+    const y = (el) => el.getBoundingClientRect().bottom;
+    return this.el.hints.getBoundingClientRect().top < Math.max(y(this.el.bossBar), y(this.el.party)) + 4;
+  };
+  P.setBossFight = function (on) {
+    if (!!this.fightOn === on) return;
+    this.fightOn = on;
+    document.body.classList.toggle('boss-fight', on);
+    if (on) this.el.hints.appendChild(this.el.sub);
+    else { this.el.bossBar.before(this.el.sub); for (const m of (this.msgOn || []).filter((x) => x.low)) this.msgDrop(m); }
   };
   P.banner = function (text, sub, boss) {
     const b = this.el.banner;
@@ -343,6 +384,7 @@ SA.UI = (function () {
     this.bannerUntil = performance.now() + 2300;
     this.bannerT = setTimeout(() => { b.className = 'banner'; }, 2300);
   };
+  P.hideBanner = function () { clearTimeout(this.bannerT); this.bannerUntil = 0; this.el.banner.className = 'banner'; };
   P.pickup = function (ev) {
     const el = document.createElement('div');
     el.className = 'pick';
@@ -1120,10 +1162,12 @@ SA.UI = (function () {
   };
 
   // Картинка награды: вещь — иконкой, скин — героем в нём, питомец и маунт — портретом.
+  // Маунт — canvas: рисунок появляется после вставки в окно (paintMounts).
+  const paintMounts = (root) => root.querySelectorAll('canvas[data-mount]').forEach((c) => SA.RenderExtras.drawMountIcon(c, c.dataset.mount));
   P.rewardIcon = function (kind, id) {
     const D = this.D, pr = this.game.profile;
     if (kind === 'pet') return '<img class="ico" src="' + petSrc(id) + '">';
-    if (kind === 'mount') return '<img class="ico" src="' + SA.RenderExtras.mountIconURL(id) + '">';
+    if (kind === 'mount') return '<canvas class="ico" width="64" height="64" data-mount="' + id + '"></canvas>';
     if (kind === 'skin') { const k = D.sys.skins[id]; return '<img class="ico" src="' + D.sprites[k.sprite || D.heroes[pr.activeHero].sprite].frames.down.src + '"' + (k.filter ? ' style="filter:' + k.filter + '"' : '') + '>'; }
     return SA.UIIcons.html(id);
   };
@@ -1139,6 +1183,7 @@ SA.UI = (function () {
     this.setPanel('chests', head(SA.T('Алтарь сундуков'), wallet(pr)) + '<div class="ctabs">' + tabs + '</div>' + (tab === 'z' ? this.zsetCards() : this.chestCard(tab)) +
       (tab === 'z' ? '' : '<h3>' + SA.T('История') + '</h3><div>' + hist + '</div>'), true);
     const box = this.el.panelBox;
+    paintMounts(box);
     box.querySelectorAll('[data-ctab]').forEach((b) => b.onclick = () => { SA.Audio.play('click'); this.panelChests(b.dataset.ctab); });
     box.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => {
       const res = PF().openChest(pr, b.dataset.open);
@@ -1194,7 +1239,7 @@ SA.UI = (function () {
       const d = i === WIN ? res : res.list[Math.floor(Math.random() * res.list.length)];
       html += '<div class="rcell" style="border-color:' + D.rarity[d.rarity].color + '">' + this.rewardIcon(d.kind, d.id) + '</div>';
     }
-    strip.innerHTML = html;
+    strip.innerHTML = html; paintMounts(strip);
     strip.style.transition = 'none'; strip.style.transform = 'translateX(0)';
     requestAnimationFrame(() => requestAnimationFrame(() => {
       strip.style.transition = 'transform 3.2s cubic-bezier(.12,.75,.2,1)';
@@ -1318,7 +1363,8 @@ SA.UI = (function () {
   const QX_CHEST = { day: ['chest_1', 'chest_2', 'chest_3', 'chest_rare'], week: ['chest_4', 'chest_5'] };
   // Сколько до обновления заданий (полночь по UTC, как SA.Quests).
   const untilReset = () => { const left = 86400000 - (Date.now() % 86400000), h = Math.floor(left / 3600000), m = Math.floor(left % 3600000 / 60000); return h + SA.T(' ч ') + m + SA.T(' мин'); };
-  P.rewardIcon = function (r) {
+  // Плитка награды задания: r = { coins, pet, potion, … }. Призы сундуков (вид, id) рисует rewardIcon.
+  P.questRewardIcon = function (r) {
     const D = this.D, mat = Object.keys(D.materials)[0];
     const tile = (inner, n) => '<span class="qx-ico">' + inner + (n ? '<em>' + n + '</em>' : '') + '</span>';
     if (r.pet) return tile('<img src="' + petSrc(r.pet) + '" alt="">', '');
@@ -1342,7 +1388,7 @@ SA.UI = (function () {
           '<button class="btn sm alt" id="qDrop">' + SA.T('Бросить') + '</button>';
       } else btn = '<button class="btn sm go" data-q="' + id + '"' + (pr.quests.active ? ' disabled' : '') + '>' + SA.T('Вперёд') + '</button>';
       const prog = st === 'done' ? '1/1' : st === 'active' ? Q.progressText(pr) : '0/1';
-      return '<div class="qx-row' + (st === 'active' ? ' on' : st === 'done' ? ' done' : '') + '">' + this.rewardIcon(d.reward) +
+      return '<div class="qx-row' + (st === 'active' ? ' on' : st === 'done' ? ' done' : '') + '">' + this.questRewardIcon(d.reward) +
         (d.daily ? '<span class="qx-ico act"><b>⚡</b><em>' + A.per + '</em></span>' : '') +
         '<div class="qx-txt"><b>' + d.name + '</b><span>' + d.desc + '</span><small>' + SA.T('Награда: ') + rewardText(d.reward) + '</small></div>' +
         '<div class="qx-side"><span class="qx-prog">' + prog + '</span><div class="qx-btns">' + btn + '</div></div></div>';

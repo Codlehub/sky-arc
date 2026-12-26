@@ -161,12 +161,18 @@ SA.RenderExtras = (function () {
   const mountIcons = {};
   function mountIconURL(id) {
     if (mountIcons[id]) return mountIcons[id];
-    const d = SA.DATA.sys.mounts[id], c = document.createElement('canvas'); c.width = c.height = 64;
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    if (!drawMountIcon(c, id)) return '';
+    return (mountIcons[id] = c.toDataURL());
+  }
+  // Тот же рисунок прямо на canvas окна: без toDataURL, который браузер запрещает игре, открытой файлом (file://).
+  function drawMountIcon(c, id) {
+    const d = SA.DATA.sys.mounts[id];
     const g = c.getContext('2d'), m = { def: d, x: 32, y: 56, face: 1, walkT: 0, moving: false, flash: 0 };
-    if (d.art === 'sprite') { const fr = SA.Assets.frame(d.sprite, 'right'); if (!fr) return ''; const k = 58 / Math.max(d.h * fr.w / fr.h, d.h); g.translate(32, 60); g.scale(k, k); m.x = 0; m.y = 0; }
+    if (d.art === 'sprite') { const fr = SA.Assets.frame(d.sprite, 'right'); if (!fr) return false; const k = 58 / Math.max(d.h * fr.w / fr.h, d.h); g.translate(32, 60); g.scale(k, k); m.x = 0; m.y = 0; }
     else { g.translate(32, 50); g.scale(1.4, 1.4); m.x = 0; m.y = 0; }
     drawMount(g, m, 0, 'back'); drawMount(g, m, 0, 'front');
-    return (mountIcons[id] = c.toDataURL());
+    return true;
   }
 
   function drawProp(g, o, t) {
@@ -594,5 +600,5 @@ SA.RenderExtras = (function () {
     g.save(); g.globalAlpha = 0.35 + Math.sin(t * 4 + e.x) * 0.1; g.strokeStyle = '#7ac8ff'; g.lineWidth = 2;
     g.beginPath(); g.ellipse(e.x, e.y - e.h * 0.45, e.r * 1.6, e.h * 0.6, 0, 0, U.TAU); g.stroke(); g.restore();
   }
-  return { drawShieldMark, drawPet, drawMount, mountSeat, mountTop, mountIconURL, drawProp, drawArenaFloor, drawArenaObj, drawTurret, drawEnemyMarks, drawHeroMarks, drawNpcMark, drawBang, drawStashHint, drawWeather, drawSeason };
+  return { drawShieldMark, drawPet, drawMount, mountSeat, mountTop, mountIconURL, drawMountIcon, drawProp, drawArenaFloor, drawArenaObj, drawTurret, drawEnemyMarks, drawHeroMarks, drawNpcMark, drawBang, drawStashHint, drawWeather, drawSeason };
 })();

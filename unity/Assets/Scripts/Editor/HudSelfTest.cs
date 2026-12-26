@@ -32,7 +32,7 @@ public static class HudSelfTest {
       var s = new HudState {
         Scene = "dungeon", Hp = 92, MaxHp = 130, Armor = 34, MaxArmor = 50, Stamina = 63, XpFrac = 0.42, Level = 7, Name = "Ангел",
         Portrait = GfxHost.LoadImage("assets/sprites/hero_angel/down.png"), Coins = 1240, Zcoins = 35, Title = "2.3 · Лунная тропа",
-        Sub = "Арена босса открыта", Progress = "3/5", Weather = "Лунный дождь", BossName = "Лунный рыцарь", BossFrac = 0.63,
+        BossFight = true, Progress = "3/5", Weather = "Лунный дождь", BossName = "Лунный рыцарь", BossFrac = 0.63,
         BossInfo = "Стихия: Тьма · слабость: Свет", SkillCdFrac = 0.4, SkillSec = "3", HasSkill = true, UltFill = 0.7, Potions = 2,
         PotionCdFrac = 0, ChargeFrac = 0.6, Prompt = "Открыть сундук",
       };
